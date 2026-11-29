@@ -730,7 +730,6 @@
       <div class="user-info">
         <span>🎈 學習者：Serene</span>
         <span id="sync-status-badge" class="sync-pill">💾 本機儲存</span>
-        <button id="top-sync-btn" class="btn btn-sm btn-secondary" onclick="pullFromCloud(true)">🔄 立即同步</button>
       </div>
       <div class="status-badges">
         <div class="badge badge-done">✅ 今日已完成：<span id="today-done-count">0</span></div>
@@ -796,7 +795,8 @@
             <option value="adj.">adj. (形容詞)</option>
             <option value="adv.">adv. (副詞)</option>
             <option value="prep.">prep. (介系詞)</option>
-            <option value="na">na (其他/片語)</option>
+            <option value="auxiliary verb(助動詞)">auxiliary verb(助動詞)</option>
+<option value="na">na (其他/片語)</option>
           </select>
         </div>
       </div>
@@ -843,7 +843,8 @@
               <option value="adj.">adj. (形容詞)</option>
               <option value="adv.">adv. (副詞)</option>
               <option value="prep.">prep. (介系詞)</option>
-              <option value="na">na (其他/片語)</option>
+              <option value="auxiliary verb(助動詞)">auxiliary verb(助動詞)</option>
+<option value="na">na (其他/片語)</option>
             </select>
           </div>
         </div>
@@ -924,9 +925,13 @@
           </div>
         </div>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <button id="btn-save-sync" class="btn btn-green" onclick="saveCloudConfigAndSync()">💾 儲存並立即同步</button>
           <button id="btn-push-cloud" class="btn btn-secondary" onclick="pushToCloud(true)">⬆️ 上傳本機到雲端</button>
           <button id="btn-pull-cloud" class="btn btn-yellow" onclick="pullFromCloud(true)">⬇️ 從雲端下載最新</button>
+          <button id="btn-history-cloud" class="btn btn-purple" onclick="openBackupHistoryPicker()">📜 下載之前備份</button>
+        </div>
+        <div id="cloud-backup-picker" style="display:none; margin-top:14px; background:#FFFFFF; border:2px solid #CE93D8; border-radius:14px; padding:14px;">
+          <div style="font-weight:900; color:#6A1B9A; margin-bottom:8px;">📜 選擇雲端最近 5 份備份（依上傳時間年月日時分秒）：</div>
+          <div id="cloud-backup-list" style="display:flex; flex-direction:column; gap:8px;"></div>
         </div>
         <div id="cloud-sync-msg" style="margin-top:12px; font-weight:700; color:#2E7D32;"></div>
       </div>
@@ -1591,8 +1596,26 @@
     if (badge) badge.textContent = text;
   }
 
+  const MAX_CLOUD_BACKUPS = 5;
+
+  function formatBackupTimestamp(dateObj = new Date()) {
+    const y = dateObj.getFullYear();
+    const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+    const d = String(dateObj.getDate()).padStart(2, '0');
+    const hh = String(dateObj.getHours()).padStart(2, '0');
+    const mm = String(dateObj.getMinutes()).padStart(2, '0');
+    const ss = String(dateObj.getSeconds()).padStart(2, '0');
+    return `${y}${m}${d}${hh}${mm}${ss}`;
+  }
+
+  function formatBackupTimestampLabel(tsStr) {
+    const s = String(tsStr || '').trim();
+    if (!/^\d{14}$/.test(s)) return s || '未命名備份';
+    return `${s.slice(0, 4)}/${s.slice(4, 6)}/${s.slice(6, 8)} ${s.slice(8, 10)}:${s.slice(10, 12)}:${s.slice(12, 14)}`;
+  }
+
   function setSyncButtonsDisabled(disabled) {
-    ['top-sync-btn', 'btn-save-sync', 'btn-push-cloud', 'btn-pull-cloud'].forEach(id => {
+    ['btn-push-cloud', 'btn-pull-cloud', 'btn-history-cloud'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.disabled = disabled;
     });
@@ -1610,7 +1633,7 @@
     }
   }
 
-  function saveCloudConfigAndSync() {
+  function saveCloudConfig() {
     const rawBinId = document.getElementById('cloud-bin-id').value.trim();
     const rawApiKey = document.getElementById('cloud-api-key').value.trim();
     cloudConfig = {
@@ -1622,8 +1645,6 @@
     try {
       localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudConfig));
     } catch (e) {}
-    updateSyncBadge('☁️ 已啟用雲端同步');
-    pullFromCloud(true);
   }
 
   async function fetchWithTimeout(url, options = {}, timeoutMs = SYNC_TIMEOUT_MS) {
@@ -1636,7 +1657,7 @@
     }
   }
 
-  function buildFullCloudPayload(fullData) {
+  function buildSnapshotEntry(fullData, backupName) {
     const cards = Array.isArray(fullData.cards) ? fullData.cards : [];
     const categories = Array.isArray(fullData.categories) && fullData.categories.length > 0
       ? fullData.categories
@@ -1644,12 +1665,14 @@
     const updatedAt = fullData.updatedAt || Date.now();
 
     return {
+      backupName,
+      savedAt: new Date().toISOString(),
       userName: FIXED_USER,
       updatedAt,
       totalCards: cards.length,
       categories,
       cards,
-      dailyLog: fullData.dailyLog || {
+      dailyLog: fullData.dailyLog ? JSON.parse(JSON.stringify(fullData.dailyLog)) : {
         date: getLogicalDateStr(),
         remainingIds: [],
         completedIds: [],
@@ -1660,22 +1683,132 @@
     };
   }
 
+  function extractBackupsFromRecord(recordObj) {
+    if (!recordObj) return [];
+    if (Array.isArray(recordObj.backups) && recordObj.backups.length > 0) {
+      return recordObj.backups
+        .filter(b => b && Array.isArray(b.cards))
+        .slice(0, MAX_CLOUD_BACKUPS);
+    }
+    if (Array.isArray(recordObj.cards)) {
+      const fallbackName = recordObj.backupName || formatBackupTimestamp(new Date(Number(recordObj.updatedAt) || Date.now()));
+      return [{
+        backupName: fallbackName,
+        savedAt: recordObj.savedAt || '',
+        userName: FIXED_USER,
+        updatedAt: Number(recordObj.updatedAt) || Date.now(),
+        totalCards: recordObj.cards.length,
+        categories: Array.isArray(recordObj.categories) && recordObj.categories.length > 0
+          ? recordObj.categories
+          : [{ id: 'cat_default', name: '基礎單字' }],
+        cards: recordObj.cards,
+        dailyLog: recordObj.dailyLog || {
+          date: getLogicalDateStr(),
+          remainingIds: [],
+          completedIds: [],
+          failedTodayIds: [],
+          totalAttempts: 0,
+          correctAttempts: 0
+        }
+      }];
+    }
+    return [];
+  }
+
+  async function fetchRemoteRecord(binId, apiKey) {
+    const res = await fetchWithTimeout(
+      `https://api.jsonbin.io/v3/b/${encodeURIComponent(binId)}/latest`,
+      {
+        headers: {
+          'X-Master-Key': apiKey
+        }
+      },
+      SYNC_TIMEOUT_MS
+    );
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
+    const json = await res.json();
+    return json && json.record ? json.record : null;
+  }
+
+  function applySnapshotToLocal(snapshot, backupNameDisplay) {
+    const resolvedName = backupNameDisplay || snapshot.backupName || formatBackupTimestamp();
+    const resolvedUpdatedAt = Number(snapshot.updatedAt) || Date.now();
+
+    userData = {
+      ...createDefaultUserData(),
+      ...snapshot,
+      updatedAt: resolvedUpdatedAt,
+      categories: Array.isArray(snapshot.categories) && snapshot.categories.length > 0
+        ? snapshot.categories
+        : [{ id: 'cat_default', name: '基礎單字' }],
+      cards: Array.isArray(snapshot.cards) ? snapshot.cards : [],
+      dailyLog: snapshot.dailyLog ? JSON.parse(JSON.stringify(snapshot.dailyLog)) : {
+        date: getLogicalDateStr(),
+        remainingIds: [],
+        completedIds: [],
+        failedTodayIds: [],
+        totalAttempts: 0,
+        correctAttempts: 0
+      },
+      userName: FIXED_USER
+    };
+
+    userData.lastSyncedBackupName = resolvedName;
+    activeQuestionSnapshot = null;
+    previousQuestionEntry = null;
+    isViewingWrongAnswer = false;
+    isSubmitting = false;
+    questionSeq += 1;
+
+    rebuildDuplicateIndex();
+    writeLocalStateChunked();
+    syncDailyRollover();
+    refreshAllUI();
+    updateSyncBadge(`☁️ 已同步 ${resolvedName}`);
+  }
+
   async function pushToCloud(showNotice = false) {
     if (isSyncing) return;
     isSyncing = true;
     setSyncButtonsDisabled(true);
+    saveCloudConfig();
 
     const { binId, apiKey } = getActiveCloudConfig();
     const msgEl = document.getElementById('cloud-sync-msg');
+    const backupName = formatBackupTimestamp(new Date());
+
     try {
       updateSyncBadge('☁️ 上傳中...');
-      const fullPayload = buildFullCloudPayload(userData);
-      const serialized = JSON.stringify(fullPayload);
-
       if (showNotice && msgEl) {
-        msgEl.textContent = `⏳ 正在上傳完整資料（共 ${fullPayload.cards.length} 張字卡，最長等候 60 秒）...`;
+        msgEl.textContent = `⏳ 正在建立備份 ${backupName} 並同步至雲端（最長等候 60 秒）...`;
       }
 
+      let existingBackups = [];
+      try {
+        const existingRecord = await fetchRemoteRecord(binId, apiKey);
+        existingBackups = extractBackupsFromRecord(existingRecord);
+      } catch (e) {
+        existingBackups = extractBackupsFromRecord(userData);
+      }
+
+      const newEntry = buildSnapshotEntry(userData, backupName);
+      const filteredExisting = existingBackups.filter(b => b.backupName !== backupName);
+      const nextBackups = [newEntry, ...filteredExisting].slice(0, MAX_CLOUD_BACKUPS);
+
+      const cloudPayload = {
+        userName: FIXED_USER,
+        updatedAt: newEntry.updatedAt,
+        latestBackupName: backupName,
+        totalCards: newEntry.totalCards,
+        categories: newEntry.categories,
+        cards: newEntry.cards,
+        dailyLog: newEntry.dailyLog,
+        backups: nextBackups
+      };
+
+      const serialized = JSON.stringify(cloudPayload);
       const res = await fetchWithTimeout(
         `https://api.jsonbin.io/v3/b/${encodeURIComponent(binId)}`,
         {
@@ -1693,9 +1826,12 @@
         throw new Error(`HTTP ${res.status}`);
       }
 
-      updateSyncBadge(`☁️ 已同步 (${fullPayload.cards.length} 張)`);
+      userData.lastSyncedBackupName = backupName;
+      writeLocalStateChunked();
+      updateSyncBadge(`☁️ 已同步 ${backupName}`);
+
       if (showNotice && msgEl) {
-        msgEl.textContent = `✅ 上傳成功！雲端目前完整保存 ${fullPayload.cards.length} 張字卡。`;
+        msgEl.textContent = `✅ 上傳成功！已建立備份「${backupName}」（雲端保留最近 ${nextBackups.length} 份）。`;
       }
     } catch (e) {
       updateSyncBadge('⚠️ 同步失敗');
@@ -1710,91 +1846,37 @@
     }
   }
 
-  function hasTodayActivity(logObj, todayStr) {
-    if (!logObj || logObj.date !== todayStr) return false;
-    return (
-      (Array.isArray(logObj.completedIds) && logObj.completedIds.length > 0) ||
-      (Array.isArray(logObj.failedTodayIds) && logObj.failedTodayIds.length > 0) ||
-      (logObj.totalAttempts || 0) > 0
-    );
-  }
-
   async function pullFromCloud(showNotice = false) {
     if (isSyncing) return;
     isSyncing = true;
     setSyncButtonsDisabled(true);
+    saveCloudConfig();
 
     const { binId, apiKey } = getActiveCloudConfig();
     const msgEl = document.getElementById('cloud-sync-msg');
     try {
       updateSyncBadge('☁️ 下載中...');
       if (showNotice && msgEl) {
-        msgEl.textContent = '⏳ 正在從雲端下載最新資料（最長等候 60 秒）...';
+        msgEl.textContent = '⏳ 正在從雲端下載最新備份（最長等候 60 秒）...';
       }
 
-      const res = await fetchWithTimeout(
-        `https://api.jsonbin.io/v3/b/${encodeURIComponent(binId)}/latest`,
-        {
-          headers: {
-            'X-Master-Key': apiKey
-          }
-        },
-        SYNC_TIMEOUT_MS
-      );
+      const remoteRecord = await fetchRemoteRecord(binId, apiKey);
+      const backups = extractBackupsFromRecord(remoteRecord);
 
-      if (!res.ok) {
-        throw new Error(`HTTP ${res.status}`);
-      }
+      if (backups.length > 0) {
+        const latest = backups[0];
+        const chosenName = (remoteRecord && remoteRecord.latestBackupName) || latest.backupName || formatBackupTimestamp();
+        applySnapshotToLocal(latest, chosenName);
 
-      const json = await res.json();
-      const remoteData = json && json.record ? json.record : null;
-
-      if (remoteData && Array.isArray(remoteData.cards)) {
-        const todayStr = getLogicalDateStr();
-        const remoteUpdatedAt = Number(remoteData.updatedAt) || 0;
-        const localUpdatedAt = Number(userData.updatedAt) || 0;
-
-        const shouldApplyRemote =
-          userData.cards.length === 0 ||
-          remoteUpdatedAt >= localUpdatedAt ||
-          remoteData.cards.length !== userData.cards.length;
-
-        if (shouldApplyRemote) {
-          const localHasToday = hasTodayActivity(userData.dailyLog, todayStr);
-          const remoteHasToday = hasTodayActivity(remoteData.dailyLog, todayStr);
-          const mergedDailyLog = (localHasToday && !remoteHasToday)
-            ? userData.dailyLog
-            : (remoteData.dailyLog || userData.dailyLog);
-
-          userData = {
-            ...createDefaultUserData(),
-            ...remoteData,
-            updatedAt: remoteUpdatedAt || Date.now(),
-            categories: Array.isArray(remoteData.categories) && remoteData.categories.length > 0
-              ? remoteData.categories
-              : [{ id: 'cat_default', name: '基礎單字' }],
-            cards: remoteData.cards,
-            dailyLog: mergedDailyLog,
-            userName: FIXED_USER
-          };
-
-          rebuildDuplicateIndex();
-          writeLocalStateChunked();
-          syncDailyRollover();
-          refreshAllUI();
-        }
-
-        updateSyncBadge(`☁️ 已同步 (${userData.cards.length} 張)`);
         if (showNotice && msgEl) {
-          msgEl.textContent = `✅ 下載同步完成！目前字卡數：${userData.cards.length} 張。`;
+          msgEl.textContent = `✅ 已完整套用雲端最新備份「${chosenName}」（含所有字卡狀態與今日答題狀態）。`;
         }
       } else {
         isSyncing = false;
         setSyncButtonsDisabled(false);
         await pushToCloud(false);
-        updateSyncBadge(`☁️ 已同步 (${userData.cards.length} 張)`);
         if (showNotice && msgEl) {
-          msgEl.textContent = `✅ 雲端尚無字卡資料，已將本機 ${userData.cards.length} 張字卡上傳至雲端。`;
+          msgEl.textContent = '✅ 雲端尚無備份，已將本機資料上傳建立第一份備份。';
         }
       }
     } catch (e) {
@@ -1807,6 +1889,67 @@
     } finally {
       isSyncing = false;
       setSyncButtonsDisabled(false);
+    }
+  }
+
+  async function openBackupHistoryPicker() {
+    if (isSyncing) return;
+    saveCloudConfig();
+    const picker = document.getElementById('cloud-backup-picker');
+    const listEl = document.getElementById('cloud-backup-list');
+    const msgEl = document.getElementById('cloud-sync-msg');
+    if (!picker || !listEl) return;
+
+    picker.style.display = 'block';
+    listEl.innerHTML = '<div style="color:#6A1B9A; font-weight:700;">⏳ 正在讀取雲端最近 5 份備份清單...</div>';
+
+    const { binId, apiKey } = getActiveCloudConfig();
+    try {
+      const remoteRecord = await fetchRemoteRecord(binId, apiKey);
+      const backups = extractBackupsFromRecord(remoteRecord).slice(0, MAX_CLOUD_BACKUPS);
+
+      if (!backups.length) {
+        listEl.innerHTML = '<div style="color:var(--text-light); font-weight:700;">雲端目前沒有可用的歷史備份。</div>';
+        return;
+      }
+
+      listEl.innerHTML = '';
+      backups.forEach((b, idx) => {
+        const bName = b.backupName || formatBackupTimestamp(new Date(Number(b.updatedAt) || Date.now()));
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex; align-items:center; justify-content:space-between; gap:10px; background:#F3E5F5; padding:10px 14px; border-radius:10px; flex-wrap:wrap;';
+
+        const info = document.createElement('div');
+        info.innerHTML = `<strong>#${idx + 1} 備份檔名：${escapeHtml(bName)}</strong> <span style="color:#4A148C; font-size:0.88rem;">（${escapeHtml(formatBackupTimestampLabel(bName))}）</span>`;
+
+        const dlBtn = document.createElement('button');
+        dlBtn.type = 'button';
+        dlBtn.className = 'btn btn-sm btn-purple';
+        dlBtn.textContent = '⬇️ 下載此備份';
+        dlBtn.onclick = () => downloadSpecificBackup(b, bName);
+
+        row.appendChild(info);
+        row.appendChild(dlBtn);
+        listEl.appendChild(row);
+      });
+    } catch (e) {
+      listEl.innerHTML = `<div style="color:#C62828; font-weight:700;">⚠️ 讀取備份清單失敗：${escapeHtml(e.message || '網路或金鑰錯誤')}</div>`;
+      if (msgEl) msgEl.textContent = '⚠️ 無法取得雲端備份清單，請確認網路與設定。';
+    }
+  }
+
+  function downloadSpecificBackup(snapshot, backupName) {
+    if (!snapshot || !Array.isArray(snapshot.cards)) return;
+    if (!confirm(`確定要下載並套用備份「${backupName}」嗎？
+將完整覆蓋本機所有字卡狀態與今日答題狀態。`)) {
+      return;
+    }
+    applySnapshotToLocal(snapshot, backupName);
+    const picker = document.getElementById('cloud-backup-picker');
+    if (picker) picker.style.display = 'none';
+    const msgEl = document.getElementById('cloud-sync-msg');
+    if (msgEl) {
+      msgEl.textContent = `✅ 已下載並完整套用備份「${backupName}」！`;
     }
   }
 
@@ -2701,6 +2844,7 @@
           ${headerMetaHtml}
           <div id="question-body">
             <div style="font-size:1.1rem; font-weight:700; color:var(--text-main); margin-top:6px;">🎧 聽發音，寫出英文和中文！</div>
+            <div class="prompt-pos" style="margin-top:8px; margin-bottom:6px;">詞性提示：${escapeHtml(card.pos)}</div>
             <button id="review-play-audio-btn" class="audio-btn-big" type="button">🔊</button>
             <div id="review-audio-status" class="speech-status-hint">（點擊喇叭可以再聽一次喔）</div>
             <div style="margin-bottom:14px;"></div>
