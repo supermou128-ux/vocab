@@ -729,7 +729,7 @@
     <div class="top-bar">
       <div class="user-info">
         <span>🎈 學習者：Serene</span>
-        <span id="sync-status-badge" class="sync-pill">💾 本機儲存</span>
+        <span id="sync-status-badge" class="sync-pill">💾 IndexedDB + Firebase</span>
       </div>
       <div class="status-badges">
         <div class="badge badge-done">✅ 今日已完成：<span id="today-done-count">0</span></div>
@@ -815,7 +815,7 @@
     </div>
 
     <div id="tab-categories" class="tab-panel">
-      <h2 style="margin-top:0; color:var(--accent-purple);">📁 分類與全字庫搜尋 / 修改（支援 40,000 張）</h2>
+      <h2 style="margin-top:0; color:var(--accent-purple);">📁 分類與全字庫搜尋 / 修改（支援 100,000 張）</h2>
 
       <div class="form-group">
         <label>🔍 全字庫搜尋（一次比對全部字卡，可查英文或中文）：</label>
@@ -908,66 +908,93 @@
     </div>
 
     <div id="tab-sync" class="tab-panel">
-      <h2 style="margin-top:0; color:#33691E;">☁️ iPhone / iPad / 網頁 跨裝置同步設定</h2>
+      <h2 style="margin-top:0; color:#33691E;">☁️ IndexedDB + Firebase Firestore 同步與備份</h2>
       <div class="sync-box">
         <p style="margin-top:0; line-height:1.6;">
-          本程式已固定使用 <strong>Serene</strong> 帳號，開啟網頁即直接進入，不需登入。<br>
-          單次請求逾時上限為 <strong>60 秒</strong>，雲端主 Bin 完整保存字卡與分類，本機支援最高 <strong>40,000 張</strong>分片儲存：
+          本機採用 <strong>IndexedDB</strong> 搭配雲端 <strong>Firebase Firestore</strong>（專案：<code>serenevocab-50335</code>），支援最高 <strong>100,000 張字卡</strong>分批讀寫，雲端不再保留最近五份備份：<br>
+          • <strong>資料轉移</strong>：將本機舊儲存（iPad / 瀏覽器既有字卡與所有狀態）轉移至 IndexedDB 並備份至 Firebase（完成後之後無需再按）。<br>
+          • <strong>手動上傳 / 下載</strong>：皆為手動操作；<strong>下載時一律全部覆蓋本機</strong>（含字卡、字卡狀態與答題狀態）。<br>
+          • <strong>手動匯出 / 匯入</strong>：匯出完整備份檔；<strong>匯入時一律全部覆蓋本機</strong>。
         </p>
-        <div class="grid-2">
-          <div class="form-group">
-            <label>Cloud Bin ID</label>
-            <input type="text" id="cloud-bin-id" placeholder="預設：6b055488ac6210605aa0053b" />
-          </div>
-          <div class="form-group">
-            <label>Cloud Master Key (X-Master-Key)</label>
-            <input type="password" id="cloud-api-key" placeholder="已內建預設 Master Key（留空即使用預設）" />
-          </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+          <button id="btn-migrate-data" class="btn btn-purple" type="button" onclick="migrateLegacyLocalStorageToNewStore()">🚀 資料轉移（舊本機 ➜ IndexedDB + Firebase）</button>
+          <button id="btn-push-cloud" class="btn btn-secondary" type="button" onclick="pushToCloud(true)">⬆️ 手動上傳至 Firebase</button>
+          <button id="btn-pull-cloud" class="btn btn-yellow" type="button" onclick="pullFromCloud(true)">⬇️ 手動從 Firebase 下載（全量覆蓋本機）</button>
         </div>
-        <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <button id="btn-push-cloud" class="btn btn-secondary" onclick="pushToCloud(true)">⬆️ 上傳本機到雲端</button>
-          <button id="btn-pull-cloud" class="btn btn-yellow" onclick="pullFromCloud(true)">⬇️ 從雲端下載最新</button>
-          <button id="btn-history-cloud" class="btn btn-purple" onclick="openBackupHistoryPicker()">📜 下載之前備份</button>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+          <button id="btn-export-json" class="btn btn-green" type="button" onclick="exportFullBackupJson()">📤 手動匯出完整備份</button>
+          <button id="btn-import-json" class="btn btn-primary" type="button" onclick="triggerImportBackupJson()">📥 手動匯入備份（全量覆蓋本機）</button>
+          <input type="file" id="import-backup-file-input" accept="application/json,.json" style="display:none;" onchange="handleImportBackupFile(event)" />
         </div>
-        <div id="cloud-backup-picker" style="display:none; margin-top:14px; background:#FFFFFF; border:2px solid #CE93D8; border-radius:14px; padding:14px;">
-          <div style="font-weight:900; color:#6A1B9A; margin-bottom:8px;">📜 選擇雲端最近 5 份備份（依上傳時間年月日時分秒）：</div>
-          <div id="cloud-backup-list" style="display:flex; flex-direction:column; gap:8px;"></div>
-        </div>
-        <div id="cloud-sync-msg" style="margin-top:12px; font-weight:700; color:#2E7D32;"></div>
-        <div style="margin-top:16px; padding-top:14px; border-top:2px dashed #C5E1A5;">
-          <div style="font-weight:900; color:#33691E; margin-bottom:8px;">🧪 除錯測試按鈕（按下去後把下方訊息貼給助手）：</div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button id="btn-diag-env" type="button" class="btn btn-sm btn-secondary" onclick="runDiagEnvCheck()">1️⃣ 檢查設定與大小</button>
-            <button id="btn-diag-get" type="button" class="btn btn-sm btn-secondary" onclick="runDiagGetTest()">2️⃣ 測試 GET 讀取</button>
-            <button id="btn-diag-put-min" type="button" class="btn btn-sm btn-primary" onclick="runDiagPutMinimalTest()">3️⃣ 測試 PUT 極簡寫入</button>
-            <button id="btn-diag-put-full" type="button" class="btn btn-sm btn-danger" onclick="runDiagPutFullDryTest()">4️⃣ 測試 PUT 完整寫入</button>
-            <button type="button" class="btn btn-sm btn-yellow" onclick="copyDiagLog()">📋 複製診斷訊息</button>
-          </div>
-          <pre id="cloud-diag-output" style="display:none; margin-top:10px; background:#263238; color:#ECEFF1; padding:12px; border-radius:12px; font-size:0.82rem; line-height:1.5; white-space:pre-wrap; word-break:break-all; max-height:320px; overflow:auto;"></pre>
-        </div>
+
+        <div id="cloud-sync-msg" style="margin-top:14px; font-weight:700; color:#2E7D32; white-space:pre-line;"></div>
       </div>
     </div>
   </div>
 
-<script>
+<script type="module">
+  import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+  import {
+    getFirestore,
+    collection,
+    doc,
+    getDocs,
+    writeBatch,
+    deleteDoc
+  } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+
   const FIXED_USER = 'Serene';
   const FIB_SEQUENCE = [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377];
-  const MAX_CARDS_PER_CATEGORY = 40000;
+  const MAX_CARDS_PER_CATEGORY = 100000;
   const PASSCODE_VALUE = '0000';
-  const LOCAL_META_KEY = 'serene_fib_vocab_meta_v13';
-  const LOCAL_CHUNK_PREFIX = 'serene_fib_vocab_chunk_v13_';
-  const CLOUD_CFG_KEY = 'serene_fib_vocab_cloud_cfg_v2';
 
-  const DEFAULT_BIN_ID = '6b055488ac6210605aa0053b';
-  const DEFAULT_MASTER_KEY = '$2a$10$5KW9GkpwVJbQ16MRT.2vtOmJnDfwsLywrc0H3oSugrl5aQwgHral2';
+  const IDB_DB_NAME = 'SereneVocabIDB_v1';
+  const IDB_DB_VERSION = 1;
+  const STORE_CATEGORIES = 'categories';
+  const STORE_CARDS = 'cards';
+  const STORE_META = 'meta';
 
-  const LOCAL_CHUNK_SIZE = 1200;
-  const SYNC_TIMEOUT_MS = 60000;
+  const FIRESTORE_CATEGORIES_COL = 'serene_categories';
+  const FIRESTORE_CARDS_COL = 'serene_cards';
+  const FIRESTORE_META_COL = 'serene_meta';
+  const FIRESTORE_META_DOC_ID = 'serene_main_state';
+  const BATCH_LIMIT = 450;
+
+  const LEGACY_META_KEY = 'serene_fib_vocab_meta_v13';
+  const LEGACY_CHUNK_PREFIX = 'serene_fib_vocab_chunk_v13_';
+  const LEGACY_KEYS = [
+    'serene_fib_vocab_meta_v12',
+    'serene_fib_vocab_data_v11',
+    'serene_fib_vocab_data_v10',
+    'serene_fib_vocab_data_v9',
+    'serene_fib_vocab_data_v8',
+    'serene_fib_vocab_data_v7',
+    'serene_fib_vocab_data_v6',
+    'serene_fib_vocab_data_v5',
+    'serene_fib_vocab_data_v4',
+    'serene_fib_vocab_data_v3',
+    'serene_fib_vocab_data_v2'
+  ];
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAVDf3ss3bx_Zah1SS2ebnxE5gTDik8Gqk",
+    authDomain: "serenevocab-50335.firebaseapp.com",
+    projectId: "serenevocab-50335",
+    storageBucket: "serenevocab-50335.firebasestorage.app",
+    messagingSenderId: "216075365455",
+    appId: "1:216075365455:web:61c269b05b496c73424e3a"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
   const PAGE_SIZE_LIST = 30;
   const PAGE_SIZE_SEARCH = 30;
 
+  let idbInstance = null;
   let userData = createDefaultUserData();
-  let cloudConfig = { binId: DEFAULT_BIN_ID, apiKey: DEFAULT_MASTER_KEY };
   let activeQuestionSnapshot = null;
   let previousQuestionEntry = null;
   let questionSeq = 0;
@@ -1092,23 +1119,6 @@
     return audioQueue;
   }
 
-  function createDefaultUserData() {
-    return {
-      userName: FIXED_USER,
-      updatedAt: Date.now(),
-      categories: [{ id: 'cat_default', name: '基礎單字' }],
-      cards: [],
-      dailyLog: {
-        date: getLogicalDateStr(),
-        remainingIds: [],
-        completedIds: [],
-        failedTodayIds: [],
-        totalAttempts: 0,
-        correctAttempts: 0
-      }
-    };
-  }
-
   function getLogicalDateStr(dateObj = new Date()) {
     const shifted = new Date(dateObj.getTime() - 6 * 60 * 60 * 1000);
     const y = shifted.getFullYear();
@@ -1127,6 +1137,88 @@
     return `${ny}-${nm}-${nd}`;
   }
 
+  function createDefaultDailyLog() {
+    return {
+      date: getLogicalDateStr(),
+      remainingIds: [],
+      completedIds: [],
+      failedTodayIds: [],
+      totalAttempts: 0,
+      correctAttempts: 0
+    };
+  }
+
+  function createDefaultUserData() {
+    return {
+      userName: FIXED_USER,
+      updatedAt: Date.now(),
+      categories: [{ id: 'cat_default', name: '基礎單字' }],
+      cards: [],
+      dailyLog: createDefaultDailyLog()
+    };
+  }
+
+  function normalizeCardRecord(rawCard, todayStr) {
+    const fallbackToday = todayStr || getLogicalDateStr();
+    const normalized = {
+      id: String(rawCard.id || ('card_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7))),
+      categoryId: String(rawCard.categoryId || 'cat_default'),
+      type: rawCard.type === '2' ? '2' : '1',
+      en: String(rawCard.en || ''),
+      pos: String(rawCard.pos || 'n.'),
+      zh: String(rawCard.zh || ''),
+      fibIndex: typeof rawCard.fibIndex === 'number' ? rawCard.fibIndex : 0,
+      shownCount: typeof rawCard.shownCount === 'number' ? rawCard.shownCount : 0,
+      wrongCount: typeof rawCard.wrongCount === 'number' ? rawCard.wrongCount : 0,
+      dueDate: String(rawCard.dueDate || fallbackToday),
+      createdAt: String(rawCard.createdAt || fallbackToday),
+      updatedAt: typeof rawCard.updatedAt === 'number' ? rawCard.updatedAt : Date.now()
+    };
+    if (rawCard.lockedDate) {
+      normalized.lockedDate = String(rawCard.lockedDate);
+    }
+    return normalized;
+  }
+
+  function normalizeFullDataShape(rawObj) {
+    const todayStr = getLogicalDateStr();
+    const categories = Array.isArray(rawObj && rawObj.categories) && rawObj.categories.length > 0
+      ? rawObj.categories.map((c, idx) => ({
+          id: String(c.id || `cat_${idx}`),
+          name: String(c.name || '未分類')
+        }))
+      : [{ id: 'cat_default', name: '基礎單字' }];
+
+    const validCatIds = new Set(categories.map(c => c.id));
+    const cards = Array.isArray(rawObj && rawObj.cards)
+      ? rawObj.cards.map(c => {
+          const nc = normalizeCardRecord(c, todayStr);
+          if (!validCatIds.has(nc.categoryId)) {
+            nc.categoryId = categories[0].id;
+          }
+          return nc;
+        })
+      : [];
+
+    const rawLog = rawObj && rawObj.dailyLog ? rawObj.dailyLog : createDefaultDailyLog();
+    const dailyLog = {
+      date: String(rawLog.date || todayStr),
+      remainingIds: Array.isArray(rawLog.remainingIds) ? rawLog.remainingIds.map(String) : [],
+      completedIds: Array.isArray(rawLog.completedIds) ? rawLog.completedIds.map(String) : [],
+      failedTodayIds: Array.isArray(rawLog.failedTodayIds) ? rawLog.failedTodayIds.map(String) : [],
+      totalAttempts: typeof rawLog.totalAttempts === 'number' ? rawLog.totalAttempts : 0,
+      correctAttempts: typeof rawLog.correctAttempts === 'number' ? rawLog.correctAttempts : 0
+    };
+
+    return {
+      userName: FIXED_USER,
+      updatedAt: typeof (rawObj && rawObj.updatedAt) === 'number' ? rawObj.updatedAt : Date.now(),
+      categories,
+      cards,
+      dailyLog
+    };
+  }
+
   function buildNewCardFromTemplate(templateCard, todayStr, saltIdx = 0) {
     return {
       id: 'card_' + Date.now() + '_' + saltIdx + '_' + Math.random().toString(36).slice(2, 6),
@@ -1139,8 +1231,148 @@
       shownCount: 0,
       wrongCount: 0,
       dueDate: todayStr,
-      createdAt: todayStr
+      createdAt: todayStr,
+      updatedAt: Date.now()
     };
+  }
+
+  function openIndexedDB() {
+    if (idbInstance) return Promise.resolve(idbInstance);
+    return new Promise((resolve, reject) => {
+      if (!('indexedDB' in window)) {
+        reject(new Error('此瀏覽器不支援 IndexedDB'));
+        return;
+      }
+      const req = indexedDB.open(IDB_DB_NAME, IDB_DB_VERSION);
+      req.onupgradeneeded = (event) => {
+        const dbConn = event.target.result;
+        if (!dbConn.objectStoreNames.contains(STORE_CATEGORIES)) {
+          dbConn.createObjectStore(STORE_CATEGORIES, { keyPath: 'id' });
+        }
+        if (!dbConn.objectStoreNames.contains(STORE_CARDS)) {
+          const cardStore = dbConn.createObjectStore(STORE_CARDS, { keyPath: 'id' });
+          cardStore.createIndex('by_categoryId', 'categoryId', { unique: false });
+          cardStore.createIndex('by_dueDate', 'dueDate', { unique: false });
+        }
+        if (!dbConn.objectStoreNames.contains(STORE_META)) {
+          dbConn.createObjectStore(STORE_META, { keyPath: 'key' });
+        }
+      };
+      req.onsuccess = () => {
+        idbInstance = req.result;
+        resolve(idbInstance);
+      };
+      req.onerror = () => reject(req.error || new Error('開啟 IndexedDB 失敗'));
+    });
+  }
+
+  async function saveFullDataToIndexedDB(dataObj) {
+    const dbConn = await openIndexedDB();
+    const normalized = normalizeFullDataShape(dataObj);
+
+    const tx = dbConn.transaction([STORE_CATEGORIES, STORE_CARDS, STORE_META], 'readwrite');
+    const catStore = tx.objectStore(STORE_CATEGORIES);
+    const cardStore = tx.objectStore(STORE_CARDS);
+    const metaStore = tx.objectStore(STORE_META);
+
+    catStore.clear();
+    cardStore.clear();
+
+    for (let i = 0; i < normalized.categories.length; i++) {
+      catStore.put(normalized.categories[i]);
+    }
+
+    for (let i = 0; i < normalized.cards.length; i++) {
+      cardStore.put(normalized.cards[i]);
+    }
+
+    metaStore.put({
+      key: 'main_state',
+      userName: FIXED_USER,
+      updatedAt: normalized.updatedAt,
+      dailyLog: normalized.dailyLog
+    });
+
+    await new Promise((resolve, reject) => {
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error || new Error('寫入 IndexedDB 失敗'));
+      tx.onabort = () => reject(tx.error || new Error('IndexedDB 交易中止'));
+    });
+  }
+
+  async function loadFullDataFromIndexedDB() {
+    const dbConn = await openIndexedDB();
+    const tx = dbConn.transaction([STORE_CATEGORIES, STORE_CARDS, STORE_META], 'readonly');
+    const catStore = tx.objectStore(STORE_CATEGORIES);
+    const cardStore = tx.objectStore(STORE_CARDS);
+    const metaStore = tx.objectStore(STORE_META);
+
+    const [categories, cards, metaRec] = await Promise.all([
+      new Promise((res, rej) => {
+        const r = catStore.getAll();
+        r.onsuccess = () => res(r.result || []);
+        r.onerror = () => rej(r.error);
+      }),
+      new Promise((res, rej) => {
+        const r = cardStore.getAll();
+        r.onsuccess = () => res(r.result || []);
+        r.onerror = () => rej(r.error);
+      }),
+      new Promise((res, rej) => {
+        const r = metaStore.get('main_state');
+        r.onsuccess = () => res(r.result || null);
+        r.onerror = () => rej(r.error);
+      })
+    ]);
+
+    if (!metaRec && (!categories || categories.length === 0) && (!cards || cards.length === 0)) {
+      return null;
+    }
+
+    return normalizeFullDataShape({
+      userName: FIXED_USER,
+      updatedAt: metaRec && typeof metaRec.updatedAt === 'number' ? metaRec.updatedAt : Date.now(),
+      categories,
+      cards,
+      dailyLog: metaRec && metaRec.dailyLog ? metaRec.dailyLog : createDefaultDailyLog()
+    });
+  }
+
+  function readLegacyLocalStorageData() {
+    try {
+      const rawMeta = localStorage.getItem(LEGACY_META_KEY);
+      if (rawMeta) {
+        const meta = JSON.parse(rawMeta);
+        const chunkCount = typeof meta.chunkCount === 'number' ? meta.chunkCount : 0;
+        const assembledCards = [];
+        for (let i = 0; i < chunkCount; i++) {
+          const rawChunk = localStorage.getItem(`${LEGACY_CHUNK_PREFIX}${i}`);
+          if (rawChunk) {
+            const arr = JSON.parse(rawChunk);
+            if (Array.isArray(arr)) {
+              for (let j = 0; j < arr.length; j++) {
+                assembledCards.push(arr[j]);
+              }
+            }
+          }
+        }
+        return normalizeFullDataShape({
+          ...meta,
+          cards: assembledCards
+        });
+      }
+    } catch (e) {}
+
+    for (let i = 0; i < LEGACY_KEYS.length; i++) {
+      try {
+        const rawData = localStorage.getItem(LEGACY_KEYS[i]);
+        if (rawData) {
+          const parsed = JSON.parse(rawData);
+          return normalizeFullDataShape(parsed);
+        }
+      } catch (e) {}
+    }
+    return null;
   }
 
   function rebuildDuplicateIndex() {
@@ -1470,688 +1702,299 @@
     queueSpeakEnglish(val, { isPreview: true, isAutoPlay: false });
   }
 
-  function getActiveCloudConfig() {
-    const binId = (cloudConfig && cloudConfig.binId && cloudConfig.binId.trim()) ? cloudConfig.binId.trim() : DEFAULT_BIN_ID;
-    const apiKey = (cloudConfig && cloudConfig.apiKey && cloudConfig.apiKey.trim()) ? cloudConfig.apiKey.trim() : DEFAULT_MASTER_KEY;
-    return { binId, apiKey };
-  }
-
-  function cleanupOldLocalChunks(keepCount = 0) {
-    try {
-      for (let i = keepCount; i < 200; i++) {
-        const key = `${LOCAL_CHUNK_PREFIX}${i}`;
-        if (localStorage.getItem(key) !== null) {
-          localStorage.removeItem(key);
-        }
-      }
-    } catch (e) {}
-  }
-
-  function writeLocalStateChunked() {
-    const cards = Array.isArray(userData.cards) ? userData.cards : [];
-    const chunkCount = Math.max(1, Math.ceil(cards.length / LOCAL_CHUNK_SIZE));
-    let writtenChunks = 0;
-
-    for (let i = 0; i < chunkCount; i++) {
-      const slice = cards.slice(i * LOCAL_CHUNK_SIZE, (i + 1) * LOCAL_CHUNK_SIZE);
-      try {
-        localStorage.setItem(`${LOCAL_CHUNK_PREFIX}${i}`, JSON.stringify(slice));
-        writtenChunks++;
-      } catch (e) {
-        cleanupOldLocalChunks(writtenChunks);
-        return false;
-      }
-    }
-
-    cleanupOldLocalChunks(writtenChunks);
-
-    const metaPayload = {
-      userName: FIXED_USER,
-      updatedAt: userData.updatedAt,
-      lastSyncedBackupName: userData.lastSyncedBackupName || '',
-      categories: userData.categories,
-      dailyLog: userData.dailyLog,
-      chunkCount: writtenChunks,
-      totalCards: cards.length
-    };
-
-    try {
-      localStorage.setItem(LOCAL_META_KEY, JSON.stringify(metaPayload));
-      return true;
-    } catch (e) {
-      return false;
-    }
-  }
-
-  function readLocalStateChunked() {
-    try {
-      const rawMeta = localStorage.getItem(LOCAL_META_KEY);
-      if (rawMeta) {
-        const meta = JSON.parse(rawMeta);
-        const chunkCount = typeof meta.chunkCount === 'number' ? meta.chunkCount : 0;
-        const assembledCards = [];
-        for (let i = 0; i < chunkCount; i++) {
-          const rawChunk = localStorage.getItem(`${LOCAL_CHUNK_PREFIX}${i}`);
-          if (rawChunk) {
-            const arr = JSON.parse(rawChunk);
-            if (Array.isArray(arr)) {
-              for (let j = 0; j < arr.length; j++) {
-                assembledCards.push(arr[j]);
-              }
-            }
-          }
-        }
-        return {
-          ...createDefaultUserData(),
-          ...meta,
-          cards: assembledCards,
-          userName: FIXED_USER
-        };
-      }
-    } catch (e) {}
-
-    const legacyKeys = [
-      'serene_fib_vocab_meta_v12',
-      'serene_fib_vocab_data_v11',
-      'serene_fib_vocab_data_v10',
-      'serene_fib_vocab_data_v9',
-      'serene_fib_vocab_data_v8',
-      'serene_fib_vocab_data_v7',
-      'serene_fib_vocab_data_v6',
-      'serene_fib_vocab_data_v5',
-      'serene_fib_vocab_data_v4',
-      'serene_fib_vocab_data_v3',
-      'serene_fib_vocab_data_v2'
-    ];
-    for (let i = 0; i < legacyKeys.length; i++) {
-      try {
-        const rawData = localStorage.getItem(legacyKeys[i]);
-        if (rawData) {
-          const parsed = JSON.parse(rawData);
-          return { ...createDefaultUserData(), ...parsed, userName: FIXED_USER };
-        }
-      } catch (e) {}
-    }
-    return null;
-  }
-
-  function loadLocalState() {
-    try {
-      const rawCfg = localStorage.getItem(CLOUD_CFG_KEY) || localStorage.getItem('serene_fib_vocab_cloud_cfg_v1');
-      if (rawCfg) {
-        const parsedCfg = JSON.parse(rawCfg);
-        cloudConfig = {
-          binId: (parsedCfg.binId && parsedCfg.binId.trim()) ? parsedCfg.binId.trim() : DEFAULT_BIN_ID,
-          apiKey: (parsedCfg.apiKey && parsedCfg.apiKey.trim()) ? parsedCfg.apiKey.trim() : DEFAULT_MASTER_KEY
-        };
-      } else {
-        cloudConfig = { binId: DEFAULT_BIN_ID, apiKey: DEFAULT_MASTER_KEY };
-      }
-    } catch (e) {
-      cloudConfig = { binId: DEFAULT_BIN_ID, apiKey: DEFAULT_MASTER_KEY };
-    }
-
-    const loaded = readLocalStateChunked();
-    if (loaded) {
-      userData = loaded;
-    }
-
-    rebuildDuplicateIndex();
-    const activeCfg = getActiveCloudConfig();
-    document.getElementById('cloud-bin-id').value = activeCfg.binId;
-    document.getElementById('cloud-api-key').value = activeCfg.apiKey;
-    updateSyncBadge('☁️ 手動同步模式');
-  }
-
   function updateSyncBadge(text) {
     const badge = document.getElementById('sync-status-badge');
     if (badge) badge.textContent = text;
   }
 
-  const MAX_CLOUD_BACKUPS = 5;
-
-  function formatBackupTimestamp(dateObj = new Date()) {
-    const y = dateObj.getFullYear();
-    const m = String(dateObj.getMonth() + 1).padStart(2, '0');
-    const d = String(dateObj.getDate()).padStart(2, '0');
-    const hh = String(dateObj.getHours()).padStart(2, '0');
-    const mm = String(dateObj.getMinutes()).padStart(2, '0');
-    const ss = String(dateObj.getSeconds()).padStart(2, '0');
-    return `${y}${m}${d}${hh}${mm}${ss}`;
-  }
-
-  function formatBackupTimestampLabel(tsStr) {
-    const s = String(tsStr || '').trim();
-    if (!/^\d{14}$/.test(s)) return s || '未命名備份';
-    return `${s.slice(0, 4)}/${s.slice(4, 6)}/${s.slice(6, 8)} ${s.slice(8, 10)}:${s.slice(10, 12)}:${s.slice(12, 14)}`;
-  }
-
   function setSyncButtonsDisabled(disabled) {
-    ['btn-push-cloud', 'btn-pull-cloud', 'btn-history-cloud', 'btn-diag-env', 'btn-diag-get', 'btn-diag-put-min', 'btn-diag-put-full'].forEach(id => {
+    ['btn-migrate-data', 'btn-push-cloud', 'btn-pull-cloud', 'btn-export-json', 'btn-import-json'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.disabled = disabled;
     });
   }
 
-  function saveState(syncCloud = false) {
+  async function saveState() {
     rebuildDuplicateIndex();
     userData.updatedAt = Date.now();
-    const ok = writeLocalStateChunked();
-    if (!ok) {
-      updateSyncBadge('⚠️ 本機容量受限');
-    }
-    if (syncCloud) {
-      pushToCloud(false);
-    }
-  }
-
-  function saveCloudConfig() {
-    const rawBinId = document.getElementById('cloud-bin-id').value.trim();
-    const rawApiKey = document.getElementById('cloud-api-key').value.trim();
-    cloudConfig = {
-      binId: rawBinId || DEFAULT_BIN_ID,
-      apiKey: rawApiKey || DEFAULT_MASTER_KEY
-    };
-    document.getElementById('cloud-bin-id').value = cloudConfig.binId;
-    document.getElementById('cloud-api-key').value = cloudConfig.apiKey;
     try {
-      localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudConfig));
-    } catch (e) {}
-  }
-
-  async function fetchWithTimeout(url, options = {}, timeoutMs = SYNC_TIMEOUT_MS) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
-    try {
-      return await fetch(url, { ...options, signal: controller.signal });
-    } finally {
-      clearTimeout(timer);
+      await saveFullDataToIndexedDB(userData);
+      updateSyncBadge('💾 IndexedDB 已存檔');
+    } catch (e) {
+      updateSyncBadge('⚠️ IndexedDB 寫入失敗');
     }
   }
 
-  function buildSnapshotEntry(fullData, backupName) {
-    const cards = Array.isArray(fullData.cards) ? fullData.cards : [];
-    const categories = Array.isArray(fullData.categories) && fullData.categories.length > 0
-      ? fullData.categories
-      : [{ id: 'cat_default', name: '基礎單字' }];
-    const updatedAt = fullData.updatedAt || Date.now();
+  async function commitBatchOps(ops) {
+    for (let i = 0; i < ops.length; i += BATCH_LIMIT) {
+      const slice = ops.slice(i, i + BATCH_LIMIT);
+      const batch = writeBatch(db);
+      for (let j = 0; j < slice.length; j++) {
+        const op = slice[j];
+        if (op.type === 'set') {
+          batch.set(op.ref, op.data);
+        } else if (op.type === 'delete') {
+          batch.delete(op.ref);
+        }
+      }
+      await batch.commit();
+    }
+  }
 
-    return {
-      backupName,
-      savedAt: new Date().toISOString(),
+  async function syncFullStateToFirestore(fullData, onProgress = null) {
+    const normalized = normalizeFullDataShape(fullData);
+    const nowTs = Date.now();
+
+    const existingCatSnap = await getDocs(collection(db, FIRESTORE_CATEGORIES_COL));
+    const existingCardSnap = await getDocs(collection(db, FIRESTORE_CARDS_COL));
+
+    const nextCatIds = new Set(normalized.categories.map(c => c.id));
+    const nextCardIds = new Set(normalized.cards.map(c => c.id));
+
+    const ops = [];
+
+    existingCatSnap.forEach(d => {
+      if (!nextCatIds.has(d.id)) {
+        ops.push({ type: 'delete', ref: doc(db, FIRESTORE_CATEGORIES_COL, d.id) });
+      }
+    });
+
+    for (let i = 0; i < normalized.categories.length; i++) {
+      const cat = normalized.categories[i];
+      ops.push({
+        type: 'set',
+        ref: doc(db, FIRESTORE_CATEGORIES_COL, cat.id),
+        data: { ...cat, updatedAt: nowTs }
+      });
+    }
+
+    existingCardSnap.forEach(d => {
+      if (!nextCardIds.has(d.id)) {
+        ops.push({ type: 'delete', ref: doc(db, FIRESTORE_CARDS_COL, d.id) });
+      }
+    });
+
+    for (let i = 0; i < normalized.cards.length; i++) {
+      const card = normalizeCardRecord(normalized.cards[i], getLogicalDateStr());
+      card.updatedAt = typeof card.updatedAt === 'number' ? card.updatedAt : nowTs;
+      ops.push({
+        type: 'set',
+        ref: doc(db, FIRESTORE_CARDS_COL, card.id),
+        data: card
+      });
+    }
+
+    ops.push({
+      type: 'set',
+      ref: doc(db, FIRESTORE_META_COL, FIRESTORE_META_DOC_ID),
+      data: {
+        userName: FIXED_USER,
+        updatedAt: normalized.updatedAt,
+        totalCards: normalized.cards.length,
+        totalCategories: normalized.categories.length,
+        dailyLog: normalized.dailyLog
+      }
+    });
+
+    for (let i = 0; i < ops.length; i += BATCH_LIMIT) {
+      const slice = ops.slice(i, i + BATCH_LIMIT);
+      const batch = writeBatch(db);
+      for (let j = 0; j < slice.length; j++) {
+        const op = slice[j];
+        if (op.type === 'set') batch.set(op.ref, op.data);
+        else if (op.type === 'delete') batch.delete(op.ref);
+      }
+      await batch.commit();
+      if (typeof onProgress === 'function') {
+        const doneCount = Math.min(i + slice.length, ops.length);
+        onProgress(doneCount, ops.length);
+      }
+    }
+  }
+
+  async function fetchFullStateFromFirestore() {
+    const [catSnap, cardSnap, metaSnap] = await Promise.all([
+      getDocs(collection(db, FIRESTORE_CATEGORIES_COL)),
+      getDocs(collection(db, FIRESTORE_CARDS_COL)),
+      getDocs(collection(db, FIRESTORE_META_COL))
+    ]);
+
+    const categories = [];
+    catSnap.forEach(d => {
+      const data = d.data() || {};
+      categories.push({
+        id: String(data.id || d.id),
+        name: String(data.name || '未分類')
+      });
+    });
+
+    const cards = [];
+    cardSnap.forEach(d => {
+      const data = d.data() || {};
+      cards.push(normalizeCardRecord({ ...data, id: String(data.id || d.id) }));
+    });
+
+    let metaObj = null;
+    metaSnap.forEach(d => {
+      if (d.id === FIRESTORE_META_DOC_ID) {
+        metaObj = d.data() || null;
+      }
+    });
+
+    if (categories.length === 0 && cards.length === 0 && !metaObj) {
+      return null;
+    }
+
+    return normalizeFullDataShape({
       userName: FIXED_USER,
-      updatedAt,
-      totalCards: cards.length,
+      updatedAt: metaObj && typeof metaObj.updatedAt === 'number' ? metaObj.updatedAt : Date.now(),
       categories,
       cards,
-      dailyLog: fullData.dailyLog ? JSON.parse(JSON.stringify(fullData.dailyLog)) : {
-        date: getLogicalDateStr(),
-        remainingIds: [],
-        completedIds: [],
-        failedTodayIds: [],
-        totalAttempts: 0,
-        correctAttempts: 0
-      }
-    };
+      dailyLog: metaObj && metaObj.dailyLog ? metaObj.dailyLog : createDefaultDailyLog()
+    });
   }
 
-  function extractBackupsFromRecord(recordObj) {
-    if (!recordObj) return [];
-    if (Array.isArray(recordObj.backups) && recordObj.backups.length > 0) {
-      return recordObj.backups
-        .filter(b => b && Array.isArray(b.cards))
-        .slice(0, MAX_CLOUD_BACKUPS);
-    }
-    if (Array.isArray(recordObj.cards)) {
-      const fallbackName = recordObj.backupName || formatBackupTimestamp(new Date(Number(recordObj.updatedAt) || Date.now()));
-      return [{
-        backupName: fallbackName,
-        savedAt: recordObj.savedAt || '',
-        userName: FIXED_USER,
-        updatedAt: Number(recordObj.updatedAt) || Date.now(),
-        totalCards: recordObj.cards.length,
-        categories: Array.isArray(recordObj.categories) && recordObj.categories.length > 0
-          ? recordObj.categories
-          : [{ id: 'cat_default', name: '基礎單字' }],
-        cards: recordObj.cards,
-        dailyLog: recordObj.dailyLog || {
-          date: getLogicalDateStr(),
-          remainingIds: [],
-          completedIds: [],
-          failedTodayIds: [],
-          totalAttempts: 0,
-          correctAttempts: 0
-        }
-      }];
-    }
-    return [];
-  }
-
-  async function fetchRemoteRecord(binId, apiKey) {
-    const res = await fetchWithTimeout(
-      `https://api.jsonbin.io/v3/b/${encodeURIComponent(binId)}/latest`,
-      {
-        headers: {
-          'X-Master-Key': apiKey
-        }
-      },
-      SYNC_TIMEOUT_MS
-    );
-    if (!res.ok) {
-      throw new Error(`HTTP ${res.status}`);
-    }
-    const json = await res.json();
-    return json && json.record ? json.record : null;
-  }
-
-  function applySnapshotToLocal(snapshot, backupNameDisplay) {
-    const resolvedName = backupNameDisplay || snapshot.backupName || formatBackupTimestamp();
-    const resolvedUpdatedAt = Number(snapshot.updatedAt) || Date.now();
-
-    userData = {
-      ...createDefaultUserData(),
-      ...snapshot,
-      updatedAt: resolvedUpdatedAt,
-      categories: Array.isArray(snapshot.categories) && snapshot.categories.length > 0
-        ? snapshot.categories
-        : [{ id: 'cat_default', name: '基礎單字' }],
-      cards: Array.isArray(snapshot.cards) ? snapshot.cards : [],
-      dailyLog: snapshot.dailyLog ? JSON.parse(JSON.stringify(snapshot.dailyLog)) : {
-        date: getLogicalDateStr(),
-        remainingIds: [],
-        completedIds: [],
-        failedTodayIds: [],
-        totalAttempts: 0,
-        correctAttempts: 0
-      },
-      userName: FIXED_USER
-    };
-
-    userData.lastSyncedBackupName = resolvedName;
+  async function applyFullOverrideToLocal(incomingData, statusText = '☁️ 已覆蓋本機') {
+    const normalized = normalizeFullDataShape(incomingData);
+    userData = normalized;
     activeQuestionSnapshot = null;
     previousQuestionEntry = null;
     isViewingWrongAnswer = false;
     isSubmitting = false;
     questionSeq += 1;
 
+    await saveFullDataToIndexedDB(userData);
     rebuildDuplicateIndex();
-    writeLocalStateChunked();
     syncDailyRollover();
     refreshAllUI();
-    updateSyncBadge(`☁️ 已同步 ${resolvedName}`);
+    updateSyncBadge(statusText);
+  }
+
+  async function migrateLegacyLocalStorageToNewStore() {
+    if (isSyncing) return;
+    const legacy = readLegacyLocalStorageData();
+    const sourceData = legacy || normalizeFullDataShape(userData);
+    const cardCount = sourceData.cards.length;
+    const catCount = sourceData.categories.length;
+
+    if (!confirm(
+      `🚀 確定要執行「資料轉移」嗎？\n` +
+      `• 來源：${legacy ? '本機舊儲存（localStorage）' : '目前本機資料'}\n` +
+      `• 共 ${catCount} 個分類、${cardCount} 張字卡與作答狀態\n` +
+      `• 將寫入本機 IndexedDB 並備份至 Firebase Firestore\n` +
+      `• 轉移完成後，之後無需再按此按鈕。`
+    )) {
+      return;
+    }
+
+    isSyncing = true;
+    setSyncButtonsDisabled(true);
+    const msgEl = document.getElementById('cloud-sync-msg');
+
+    try {
+      updateSyncBadge('🚀 轉移中...');
+      if (msgEl) msgEl.textContent = `⏳ 正在將 ${cardCount} 張字卡寫入本機 IndexedDB...`;
+
+      const normalized = normalizeFullDataShape(sourceData);
+      await saveFullDataToIndexedDB(normalized);
+      userData = normalized;
+      rebuildDuplicateIndex();
+
+      if (msgEl) msgEl.textContent = `⏳ 正在分批備份 ${cardCount} 張字卡至 Firebase Firestore...`;
+      await syncFullStateToFirestore(userData, (doneOps, totalOps) => {
+        if (msgEl) {
+          msgEl.textContent = `⏳ 正在分批寫入 Firebase Firestore（${doneOps} / ${totalOps} 筆操作）...`;
+        }
+      });
+
+      syncDailyRollover();
+      refreshAllUI();
+      updateSyncBadge('☁️ 轉移完成');
+      if (msgEl) {
+        msgEl.textContent =
+          `✅ 資料轉移完成！\n` +
+          `• 已寫入本機 IndexedDB：${userData.categories.length} 個分類、${userData.cards.length} 張字卡與完整作答狀態\n` +
+          `• 已備份至 Firebase Firestore\n` +
+          `• 之後無需再按「資料轉移」按鈕。`;
+      }
+    } catch (e) {
+      updateSyncBadge('⚠️ 轉移失敗');
+      if (msgEl) {
+        msgEl.textContent = `⚠️ 資料轉移失敗：${e.message || '請檢查網路或 Firebase 規則'}`;
+      }
+    } finally {
+      isSyncing = false;
+      setSyncButtonsDisabled(false);
+    }
   }
 
   async function pushToCloud(showNotice = false) {
     if (isSyncing) return;
     isSyncing = true;
     setSyncButtonsDisabled(true);
-    saveCloudConfig();
-
-    const { binId, apiKey } = getActiveCloudConfig();
     const msgEl = document.getElementById('cloud-sync-msg');
-    const backupName = formatBackupTimestamp(new Date());
 
     try {
       updateSyncBadge('☁️ 上傳中...');
+      await saveFullDataToIndexedDB(userData);
       if (showNotice && msgEl) {
-        msgEl.textContent = `⏳ 正在建立備份 ${backupName} 並同步至雲端（最長等候 60 秒）...`;
+        msgEl.textContent = `⏳ 正在手動上傳 ${userData.cards.length} 張字卡與狀態至 Firebase Firestore...`;
       }
 
-      let existingBackups = [];
-      let remoteFetchSucceeded = false;
-      try {
-        const existingRecord = await fetchRemoteRecord(binId, apiKey);
-        if (existingRecord) {
-          existingBackups = extractBackupsFromRecord(existingRecord);
-          remoteFetchSucceeded = true;
+      await syncFullStateToFirestore(userData, (doneOps, totalOps) => {
+        if (showNotice && msgEl) {
+          msgEl.textContent = `⏳ 正在上傳至 Firebase Firestore（${doneOps} / ${totalOps} 筆操作）...`;
         }
-      } catch (e) {
-        existingBackups = [];
-      }
+      });
 
-      if (!remoteFetchSucceeded && Array.isArray(userData.cachedCloudBackups) && userData.cachedCloudBackups.length > 0) {
-        existingBackups = userData.cachedCloudBackups.slice(0, MAX_CLOUD_BACKUPS);
-      }
-
-      const newEntry = buildSnapshotEntry(userData, backupName);
-      const filteredExisting = existingBackups.filter(b => b.backupName !== backupName);
-      const nextBackups = [newEntry, ...filteredExisting].slice(0, MAX_CLOUD_BACKUPS);
-
-      const cloudPayload = {
-        userName: FIXED_USER,
-        updatedAt: newEntry.updatedAt,
-        latestBackupName: backupName,
-        totalCards: newEntry.totalCards,
-        categories: newEntry.categories,
-        cards: newEntry.cards,
-        dailyLog: newEntry.dailyLog,
-        backups: nextBackups
-      };
-
-      const serialized = JSON.stringify(cloudPayload);
-      const putHeaders = {
-        'Content-Type': 'application/json',
-        'X-Master-Key': apiKey
-      };
-      if (!apiKey.startsWith('$2a$') && !apiKey.startsWith('$2b$')) {
-        putHeaders['X-Access-Key'] = apiKey;
-      }
-      const res = await fetchWithTimeout(
-        `https://api.jsonbin.io/v3/b/${encodeURIComponent(binId)}`,
-        {
-          method: 'PUT',
-          headers: putHeaders,
-          body: serialized
-        },
-        SYNC_TIMEOUT_MS
-      );
-
-      if (!res.ok) {
-        let detail = '';
-        try {
-          const errJson = await res.json();
-          detail = errJson && (errJson.message || errJson.error) ? ` - ${errJson.message || errJson.error}` : '';
-        } catch (parseErr) {}
-        throw new Error(`HTTP ${res.status}${detail}`);
-      }
-
-      userData.lastSyncedBackupName = backupName;
-      userData.cachedCloudBackups = nextBackups;
-      writeLocalStateChunked();
-      updateSyncBadge(`☁️ 已同步 ${backupName}`);
-
+      updateSyncBadge('☁️ 已上傳 Firebase');
       if (showNotice && msgEl) {
-        msgEl.textContent = `✅ 上傳成功！已建立備份「${backupName}」（雲端保留最近 ${nextBackups.length} 份）。`;
+        msgEl.textContent = `✅ 手動上傳成功！已將 ${userData.categories.length} 個分類與 ${userData.cards.length} 張字卡同步至 Firebase Firestore。`;
       }
     } catch (e) {
-      updateSyncBadge('⚠️ 同步失敗');
+      updateSyncBadge('⚠️ 上傳失敗');
       if (showNotice && msgEl) {
-        msgEl.textContent = e.name === 'AbortError'
-          ? '⚠️ 上傳逾時（已超過 60 秒），目前本機資料已安全保留。'
-          : `⚠️ 上傳失敗（${e.message || '網路或金鑰錯誤'}）${String(e.message || '').includes('403') ? ' — 請檢查 Cloud Bin ID 是否屬於此 Master Key，或 Master Key 是否有該 Bin 的寫入權限' : ''}，目前本機資料已安全保留。`;
+        msgEl.textContent = `⚠️ 手動上傳失敗（${e.message || '網路或權限錯誤'}），本機 IndexedDB 資料已安全保留。`;
       }
     } finally {
       isSyncing = false;
       setSyncButtonsDisabled(false);
-    }
-  }
-
-  function setDiagLog(text) {
-    const el = document.getElementById('cloud-diag-output');
-    if (el) {
-      el.style.display = 'block';
-      el.textContent = text;
-    }
-    const msgEl = document.getElementById('cloud-sync-msg');
-    if (msgEl) {
-      msgEl.textContent = '🧪 診斷結果已更新，請複製下方完整訊息貼給助手。';
-    }
-  }
-
-  function maskKeyPreview(key) {
-    const k = String(key || '');
-    if (!k) return '(empty)';
-    if (k.length <= 10) return `${k.slice(0, 3)}***(len=${k.length})`;
-    return `${k.slice(0, 7)}...${k.slice(-4)}(len=${k.length})`;
-  }
-
-  async function runDiagEnvCheck() {
-    saveCloudConfig();
-    const { binId, apiKey } = getActiveCloudConfig();
-    let savedCfgRaw = null;
-    try {
-      savedCfgRaw = localStorage.getItem(CLOUD_CFG_KEY);
-    } catch (e) {
-      savedCfgRaw = 'localStorage error: ' + e.message;
-    }
-
-    const cards = Array.isArray(userData.cards) ? userData.cards : [];
-    const samplePayload = {
-      userName: FIXED_USER,
-      updatedAt: userData.updatedAt || Date.now(),
-      latestBackupName: formatBackupTimestamp(new Date()),
-      totalCards: cards.length,
-      categories: userData.categories || [],
-      cards,
-      dailyLog: userData.dailyLog || {},
-      backups: Array.isArray(userData.cachedCloudBackups) ? userData.cachedCloudBackups.slice(0, MAX_CLOUD_BACKUPS) : []
-    };
-    const fullJsonStr = JSON.stringify(samplePayload);
-    const fullBytes = new Blob([fullJsonStr]).size;
-
-    const lines = [
-      '=== [測試 1] 本機設定與 Payload 大小檢查 ===',
-      `時間: ${new Date().toISOString()}`,
-      `目前 Bin ID: ${binId} (預設: ${DEFAULT_BIN_ID}, 是否相同: ${binId === DEFAULT_BIN_ID})`,
-      `目前 Key: ${maskKeyPreview(apiKey)} (預設: ${maskKeyPreview(DEFAULT_MASTER_KEY)}, 是否相同: ${apiKey === DEFAULT_MASTER_KEY})`,
-      `Key 前綴: ${apiKey.startsWith('$2a$') || apiKey.startsWith('$2b$') ? 'bcrypt/MasterKey' : 'AccessKey/Other'}`,
-      `localStorage [${CLOUD_CFG_KEY}]: ${savedCfgRaw}`,
-      `本機字卡數: ${cards.length} / 分類數: ${(userData.categories || []).length}`,
-      `完整上傳 Payload 大小: ${(fullBytes / 1024).toFixed(2)} KB (${fullBytes} bytes)`,
-      `isSyncing: ${isSyncing}`
-    ];
-    setDiagLog(lines.join('\n'));
-  }
-
-  async function runDiagGetTest() {
-    if (isSyncing) return;
-    isSyncing = true;
-    setSyncButtonsDisabled(true);
-    saveCloudConfig();
-    const { binId, apiKey } = getActiveCloudConfig();
-    const url = `https://api.jsonbin.io/v3/b/${encodeURIComponent(binId)}/latest`;
-    const started = Date.now();
-    try {
-      const res = await fetchWithTimeout(url, {
-        method: 'GET',
-        headers: { 'X-Master-Key': apiKey }
-      }, SYNC_TIMEOUT_MS);
-      const elapsed = Date.now() - started;
-      const bodyText = await res.text();
-      let parsed = null;
-      try { parsed = JSON.parse(bodyText); } catch (e) {}
-
-      const rec = parsed && parsed.record ? parsed.record : null;
-      const lines = [
-        '=== [測試 2] 雲端 GET /latest 測試 ===',
-        `耗時: ${elapsed} ms`,
-        `URL: ${url}`,
-        `HTTP Status: ${res.status} ${res.statusText}`,
-        `回應大小: ${bodyText.length} chars`,
-        `record 存在: ${Boolean(rec)}`,
-        `record.latestBackupName: ${rec && rec.latestBackupName ? rec.latestBackupName : '(none)'}`,
-        `record.totalCards: ${rec && typeof rec.totalCards !== 'undefined' ? rec.totalCards : (rec && Array.isArray(rec.cards) ? rec.cards.length : '(none)')}`,
-        `record.backups 數量: ${rec && Array.isArray(rec.backups) ? rec.backups.length : 0}`,
-        `原始回應摘要(前400字): ${bodyText.slice(0, 400)}`
-      ];
-      setDiagLog(lines.join('\n'));
-    } catch (e) {
-      setDiagLog([
-        '=== [測試 2] 雲端 GET /latest 例外 ===',
-        `耗時: ${Date.now() - started} ms`,
-        `Error Name: ${e.name}`,
-        `Error Message: ${e.message}`
-      ].join('\n'));
-    } finally {
-      isSyncing = false;
-      setSyncButtonsDisabled(false);
-    }
-  }
-
-  async function runDiagPutMinimalTest() {
-    if (isSyncing) return;
-    isSyncing = true;
-    setSyncButtonsDisabled(true);
-    saveCloudConfig();
-    const { binId, apiKey } = getActiveCloudConfig();
-    const url = `https://api.jsonbin.io/v3/b/${encodeURIComponent(binId)}`;
-    const started = Date.now();
-    const diagStamp = formatBackupTimestamp(new Date());
-    const minBody = JSON.stringify({
-      diagPing: diagStamp,
-      userName: FIXED_USER,
-      updatedAt: Date.now()
-    });
-    const headers = {
-      'Content-Type': 'application/json',
-      'X-Master-Key': apiKey
-    };
-    try {
-      const res = await fetchWithTimeout(url, {
-        method: 'PUT',
-        headers,
-        body: minBody
-      }, SYNC_TIMEOUT_MS);
-      const elapsed = Date.now() - started;
-      const respText = await res.text();
-      const lines = [
-        '=== [測試 3] 雲端 PUT 極簡測試（僅送 diagPing） ===',
-        `耗時: ${elapsed} ms`,
-        `URL: ${url}`,
-        `送出 Header Keys: ${Object.keys(headers).join(', ')}`,
-        `送出 Body 大小: ${minBody.length} bytes`,
-        `HTTP Status: ${res.status} ${res.statusText}`,
-        `伺服器完整回應: ${respText}`
-      ];
-      setDiagLog(lines.join('\n'));
-    } catch (e) {
-      setDiagLog([
-        '=== [測試 3] 雲端 PUT 極簡測試例外 ===',
-        `耗時: ${Date.now() - started} ms`,
-        `Error Name: ${e.name}`,
-        `Error Message: ${e.message}`
-      ].join('\n'));
-    } finally {
-      isSyncing = false;
-      setSyncButtonsDisabled(false);
-    }
-  }
-
-  async function runDiagPutFullDryTest() {
-    if (isSyncing) return;
-    isSyncing = true;
-    setSyncButtonsDisabled(true);
-    saveCloudConfig();
-    const { binId, apiKey } = getActiveCloudConfig();
-    const url = `https://api.jsonbin.io/v3/b/${encodeURIComponent(binId)}`;
-    const started = Date.now();
-    const backupName = formatBackupTimestamp(new Date());
-
-    try {
-      let existingBackups = [];
-      let getStatus = 'not_run';
-      try {
-        const gRes = await fetchWithTimeout(`${url}/latest`, {
-          headers: { 'X-Master-Key': apiKey }
-        }, SYNC_TIMEOUT_MS);
-        getStatus = `${gRes.status} ${gRes.statusText}`;
-        if (gRes.ok) {
-          const gJson = await gRes.json();
-          if (gJson && gJson.record) {
-            existingBackups = extractBackupsFromRecord(gJson.record);
-          }
-        }
-      } catch (ge) {
-        getStatus = `ERR: ${ge.name} ${ge.message}`;
-      }
-
-      const newEntry = buildSnapshotEntry(userData, backupName);
-      const nextBackups = [newEntry, ...existingBackups.filter(b => b.backupName !== backupName)].slice(0, MAX_CLOUD_BACKUPS);
-      const fullPayload = {
-        userName: FIXED_USER,
-        updatedAt: newEntry.updatedAt,
-        latestBackupName: backupName,
-        totalCards: newEntry.totalCards,
-        categories: newEntry.categories,
-        cards: newEntry.cards,
-        dailyLog: newEntry.dailyLog,
-        backups: nextBackups
-      };
-      const serialized = JSON.stringify(fullPayload);
-      const byteLen = new Blob([serialized]).size;
-
-      const pRes = await fetchWithTimeout(url, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Master-Key': apiKey
-        },
-        body: serialized
-      }, SYNC_TIMEOUT_MS);
-      const elapsed = Date.now() - started;
-      const respText = await pRes.text();
-
-      setDiagLog([
-        '=== [測試 4] 雲端 PUT 完整 Payload 測試 ===',
-        `耗時: ${elapsed} ms`,
-        `前置 GET 狀態: ${getStatus} (既有備份數: ${existingBackups.length})`,
-        `合併後 backups 數: ${nextBackups.length}`,
-        `送出 Body 大小: ${(byteLen / 1024).toFixed(2)} KB (${byteLen} bytes)`,
-        `PUT HTTP Status: ${pRes.status} ${pRes.statusText}`,
-        `伺服器完整回應: ${respText}`
-      ].join('\n'));
-    } catch (e) {
-      setDiagLog([
-        '=== [測試 4] 雲端 PUT 完整 Payload 例外 ===',
-        `耗時: ${Date.now() - started} ms`,
-        `Error Name: ${e.name}`,
-        `Error Message: ${e.message}`
-      ].join('\n'));
-    } finally {
-      isSyncing = false;
-      setSyncButtonsDisabled(false);
-    }
-  }
-
-  function copyDiagLog() {
-    const el = document.getElementById('cloud-diag-output');
-    if (!el || !el.textContent) return;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(el.textContent).then(() => {
-        alert('✅ 已複製診斷訊息到剪貼簿！');
-      }).catch(() => {});
     }
   }
 
   async function pullFromCloud(showNotice = false) {
     if (isSyncing) return;
+    if (showNotice && !confirm('⬇️ 確定要從 Firebase 下載嗎？\n無論本機是否作答過，字卡、字卡狀態與答題狀態一律全部覆蓋本機。')) {
+      return;
+    }
+
     isSyncing = true;
     setSyncButtonsDisabled(true);
-    saveCloudConfig();
-
-    const { binId, apiKey } = getActiveCloudConfig();
     const msgEl = document.getElementById('cloud-sync-msg');
+
     try {
       updateSyncBadge('☁️ 下載中...');
       if (showNotice && msgEl) {
-        msgEl.textContent = '⏳ 正在從雲端下載最新備份（最長等候 60 秒）...';
+        msgEl.textContent = '⏳ 正在從 Firebase Firestore 下載完整資料並覆蓋本機...';
       }
 
-      const remoteRecord = await fetchRemoteRecord(binId, apiKey);
-      const backups = extractBackupsFromRecord(remoteRecord);
-
-      if (backups.length > 0) {
-        const latest = backups[0];
-        const chosenName = (remoteRecord && remoteRecord.latestBackupName) || latest.backupName || formatBackupTimestamp();
-        applySnapshotToLocal(latest, chosenName);
-
+      const remoteData = await fetchFullStateFromFirestore();
+      if (!remoteData) {
+        updateSyncBadge('☁️ 雲端無資料');
         if (showNotice && msgEl) {
-          msgEl.textContent = `✅ 已完整套用雲端最新備份「${chosenName}」（含所有字卡狀態與今日答題狀態）。`;
+          msgEl.textContent = 'ℹ️ Firebase Firestore 目前尚無資料，本機資料維持不變。';
         }
-      } else {
-        isSyncing = false;
-        setSyncButtonsDisabled(false);
-        await pushToCloud(false);
-        if (showNotice && msgEl) {
-          msgEl.textContent = '✅ 雲端尚無備份，已將本機資料上傳建立第一份備份。';
-        }
+        return;
+      }
+
+      await applyFullOverrideToLocal(remoteData, '☁️ 已全量覆蓋本機');
+      if (showNotice && msgEl) {
+        msgEl.textContent = `✅ 手動下載完成！已將雲端 ${userData.categories.length} 個分類、${userData.cards.length} 張字卡與答題狀態全部覆蓋本機。`;
       }
     } catch (e) {
-      updateSyncBadge('⚠️ 同步失敗');
+      updateSyncBadge('⚠️ 下載失敗');
       if (showNotice && msgEl) {
-        msgEl.textContent = e.name === 'AbortError'
-          ? '⚠️ 下載逾時（已超過 60 秒），目前本機資料已安全保留。'
-          : `⚠️ 雲端下載失敗（${e.message || '網路或金鑰錯誤'}），目前本機資料已安全保留。`;
+        msgEl.textContent = `⚠️ 手動下載失敗（${e.message || '網路或權限錯誤'}），本機資料已安全保留。`;
       }
     } finally {
       isSyncing = false;
@@ -2159,64 +2002,88 @@
     }
   }
 
-  async function openBackupHistoryPicker() {
-    if (isSyncing) return;
-    saveCloudConfig();
-    const picker = document.getElementById('cloud-backup-picker');
-    const listEl = document.getElementById('cloud-backup-list');
-    const msgEl = document.getElementById('cloud-sync-msg');
-    if (!picker || !listEl) return;
-
-    picker.style.display = 'block';
-    listEl.innerHTML = '<div style="color:#6A1B9A; font-weight:700;">⏳ 正在讀取雲端最近 5 份備份清單...</div>';
-
-    const { binId, apiKey } = getActiveCloudConfig();
+  function exportFullBackupJson() {
     try {
-      const remoteRecord = await fetchRemoteRecord(binId, apiKey);
-      const backups = extractBackupsFromRecord(remoteRecord).slice(0, MAX_CLOUD_BACKUPS);
+      const payload = normalizeFullDataShape(userData);
+      const exportObj = {
+        app: 'SereneVocabKing',
+        schemaVersion: 2,
+        exportedAt: new Date().toISOString(),
+        userName: FIXED_USER,
+        updatedAt: payload.updatedAt,
+        totalCategories: payload.categories.length,
+        totalCards: payload.cards.length,
+        categories: payload.categories,
+        cards: payload.cards,
+        dailyLog: payload.dailyLog
+      };
 
-      if (!backups.length) {
-        listEl.innerHTML = '<div style="color:var(--text-light); font-weight:700;">雲端目前沒有可用的歷史備份。</div>';
-        return;
+      const blob = new Blob([JSON.stringify(exportObj, null, 2)], { type: 'application/json;charset=utf-8' });
+      const ts = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14);
+      const fileName = `serene_vocab_backup_${ts}.json`;
+      const url = URL.createObjectURL(blob);
+
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+      const msgEl = document.getElementById('cloud-sync-msg');
+      if (msgEl) {
+        msgEl.textContent = `✅ 已匯出完整備份檔「${fileName}」（共 ${payload.categories.length} 個分類、${payload.cards.length} 張字卡與完整答題狀態）。`;
       }
-
-      listEl.innerHTML = '';
-      backups.forEach((b, idx) => {
-        const bName = b.backupName || formatBackupTimestamp(new Date(Number(b.updatedAt) || Date.now()));
-        const row = document.createElement('div');
-        row.style.cssText = 'display:flex; align-items:center; justify-content:space-between; gap:10px; background:#F3E5F5; padding:10px 14px; border-radius:10px; flex-wrap:wrap;';
-
-        const info = document.createElement('div');
-        info.innerHTML = `<strong>#${idx + 1} 備份檔名：${escapeHtml(bName)}</strong> <span style="color:#4A148C; font-size:0.88rem;">（${escapeHtml(formatBackupTimestampLabel(bName))}）</span>`;
-
-        const dlBtn = document.createElement('button');
-        dlBtn.type = 'button';
-        dlBtn.className = 'btn btn-sm btn-purple';
-        dlBtn.textContent = '⬇️ 下載此備份';
-        dlBtn.onclick = () => downloadSpecificBackup(b, bName);
-
-        row.appendChild(info);
-        row.appendChild(dlBtn);
-        listEl.appendChild(row);
-      });
     } catch (e) {
-      listEl.innerHTML = `<div style="color:#C62828; font-weight:700;">⚠️ 讀取備份清單失敗：${escapeHtml(e.message || '網路或金鑰錯誤')}</div>`;
-      if (msgEl) msgEl.textContent = '⚠️ 無法取得雲端備份清單，請確認網路與設定。';
+      alert(`匯出失敗：${e.message || '未知錯誤'}`);
     }
   }
 
-  function downloadSpecificBackup(snapshot, backupName) {
-    if (!snapshot || !Array.isArray(snapshot.cards)) return;
-    if (!confirm(`確定要下載並套用備份「${backupName}」嗎？
-將完整覆蓋本機所有字卡狀態與今日答題狀態。`)) {
+  function triggerImportBackupJson() {
+    const input = document.getElementById('import-backup-file-input');
+    if (!input) return;
+    input.value = '';
+    input.click();
+  }
+
+  async function handleImportBackupFile(event) {
+    const file = event && event.target && event.target.files ? event.target.files[0] : null;
+    if (!file) return;
+
+    if (!confirm(`📥 確定要匯入備份檔「${file.name}」嗎？\n匯入後，字卡、字卡狀態與答題狀態將全部覆蓋本機。`)) {
       return;
     }
-    applySnapshotToLocal(snapshot, backupName);
-    const picker = document.getElementById('cloud-backup-picker');
-    if (picker) picker.style.display = 'none';
+
+    isSyncing = true;
+    setSyncButtonsDisabled(true);
     const msgEl = document.getElementById('cloud-sync-msg');
-    if (msgEl) {
-      msgEl.textContent = `✅ 已下載並完整套用備份「${backupName}」！`;
+
+    try {
+      updateSyncBadge('📥 匯入中...');
+      if (msgEl) msgEl.textContent = `⏳ 正在讀取並覆蓋本機 IndexedDB（${file.name}）...`;
+
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      if (!parsed || (!Array.isArray(parsed.cards) && !Array.isArray(parsed.categories))) {
+        throw new Error('備份檔案格式不正確，缺少 cards 或 categories');
+      }
+
+      const normalized = normalizeFullDataShape(parsed);
+      await applyFullOverrideToLocal(normalized, '📥 已匯入覆蓋本機');
+
+      if (msgEl) {
+        msgEl.textContent = `✅ 匯入完成！已將「${file.name}」內 ${userData.categories.length} 個分類、${userData.cards.length} 張字卡與答題狀態全部覆蓋本機。`;
+      }
+    } catch (e) {
+      updateSyncBadge('⚠️ 匯入失敗');
+      if (msgEl) {
+        msgEl.textContent = `⚠️ 匯入失敗：${e.message || '檔案解析或寫入錯誤'}`;
+      }
+      alert(`匯入失敗：${e.message || '檔案解析或寫入錯誤'}`);
+    } finally {
+      isSyncing = false;
+      setSyncButtonsDisabled(false);
     }
   }
 
@@ -2257,7 +2124,7 @@
         totalAttempts: 0,
         correctAttempts: 0
       };
-      saveState(false);
+      saveState();
       return;
     }
 
@@ -2414,7 +2281,7 @@
     }
   }
 
-  function addCategory() {
+  async function addCategory() {
     const input = document.getElementById('new-cat-name');
     const name = input.value.trim();
     if (!name) return;
@@ -2424,7 +2291,7 @@
     }
     const newCat = { id: 'cat_' + Date.now(), name };
     userData.categories.push(newCat);
-    saveState(false);
+    await saveState();
     input.value = '';
     currentListPage = 1;
     populateCategorySelects();
@@ -2432,7 +2299,7 @@
     renderWordList();
   }
 
-  function resetAllCardsInSelectedCategory() {
+  async function resetAllCardsInSelectedCategory() {
     const catId = document.getElementById('manage-cat-select').value;
     const targetCat = userData.categories.find(c => c.id === catId);
     if (!targetCat) return;
@@ -2491,13 +2358,13 @@
     }
 
     currentListPage = 1;
-    saveState(false);
+    await saveState();
     refreshAllUI();
     runGlobalSearch(currentSearchPage);
     alert(`✅ 已完成「${targetCat.name}」共 ${rebuiltCards.length} 張單字卡的全部重置！`);
   }
 
-  function deleteSelectedCategory() {
+  async function deleteSelectedCategory() {
     const catId = document.getElementById('manage-cat-select').value;
     const targetCat = userData.categories.find(c => c.id === catId);
     if (!targetCat) return;
@@ -2523,7 +2390,7 @@
     userData.dailyLog.failedTodayIds = userData.dailyLog.failedTodayIds.filter(id => !removedCardIds.has(id));
 
     currentListPage = 1;
-    saveState(false);
+    await saveState();
     refreshAllUI();
     alert(`🗑️ 已刪除分類「${targetCat.name}」及其底下 ${cardsInCat.length} 張單字卡。`);
   }
@@ -2556,7 +2423,7 @@
     document.getElementById('edit-card-panel').style.display = 'none';
   }
 
-  function saveEditedCard() {
+  async function saveEditedCard() {
     const cardId = document.getElementById('edit-card-id').value;
     const card = userData.cards.find(c => c.id === cardId);
     if (!card) return;
@@ -2573,6 +2440,7 @@
     card.en = newEn;
     card.pos = newPos;
     card.zh = newZh;
+    card.updatedAt = Date.now();
 
     if (activeQuestionSnapshot && activeQuestionSnapshot.id === card.id) {
       activeQuestionSnapshot.en = newEn;
@@ -2580,14 +2448,14 @@
       activeQuestionSnapshot.zh = newZh;
     }
 
-    saveState(false);
+    await saveState();
     refreshAllUI();
     runGlobalSearch(currentSearchPage);
     closeEditCardPanel();
     alert(`✅ 已更新單字卡「${parseQuotedHintString(newEn).plainText}」(${newPos})！`);
   }
 
-  function resetSingleCardAsNew(cardId) {
+  async function resetSingleCardAsNew(cardId) {
     const card = userData.cards.find(c => c.id === cardId);
     if (!card) return;
 
@@ -2627,7 +2495,7 @@
       lastShownCardId = null;
     }
 
-    saveState(false);
+    await saveState();
     refreshAllUI();
     runGlobalSearch(currentSearchPage);
     alert(`🔄 已將「${parseQuotedHintString(freshCard.en).plainText}」重置為新字卡！`);
@@ -2667,7 +2535,7 @@
     }).join('');
   }
 
-  function addWordCard() {
+  async function addWordCard() {
     const categoryId = document.getElementById('word-category').value;
     const selectedType = document.getElementById('word-type').value;
     const en = document.getElementById('word-en').value.trim();
@@ -2715,7 +2583,8 @@
         shownCount: 0,
         wrongCount: 0,
         dueDate: today,
-        createdAt: today
+        createdAt: today,
+        updatedAt: Date.now()
       };
       userData.cards.push(newCard);
       if (!userData.dailyLog.remainingIds.includes(newCard.id)) {
@@ -2723,7 +2592,7 @@
       }
     });
 
-    saveState(false);
+    await saveState();
     document.getElementById('word-en').value = '';
     document.getElementById('word-zh').value = '';
     document.getElementById('dup-word-alert').style.display = 'none';
@@ -2819,7 +2688,7 @@
     resBox.innerHTML = summaryHtml + itemsHtml + pagerHtml;
   }
 
-  function removeCardById(cardId, askConfirm = true) {
+  async function removeCardById(cardId, askConfirm = true) {
     const card = userData.cards.find(c => c.id === cardId);
     if (!card) return false;
     if (askConfirm && !confirm(`確定要刪除單字卡「${parseQuotedHintString(card.en).plainText}」嗎？`)) {
@@ -2842,7 +2711,7 @@
       previousQuestionEntry = null;
       updatePrevQuestionButton();
     }
-    saveState(false);
+    await saveState();
     refreshAllUI();
     runGlobalSearch(currentSearchPage);
     return true;
@@ -3140,7 +3009,7 @@
     }
   }
 
-  function goBackToPreviousQuestion() {
+  async function goBackToPreviousQuestion() {
     if (!previousQuestionEntry) return;
     const entry = previousQuestionEntry;
     const targetCard = userData.cards.find(c => c.id === entry.cardId);
@@ -3158,6 +3027,7 @@
     targetCard.shownCount = entry.cardBefore.shownCount;
     targetCard.wrongCount = entry.cardBefore.wrongCount;
     targetCard.dueDate = entry.cardBefore.dueDate;
+    targetCard.updatedAt = Date.now();
     if (entry.cardBefore.lockedDate !== undefined) {
       targetCard.lockedDate = entry.cardBefore.lockedDate;
     } else {
@@ -3168,7 +3038,7 @@
     previousQuestionEntry = null;
     updatePrevQuestionButton();
 
-    saveState(false);
+    await saveState();
     updateTopCounters();
     renderReviewCard(false, targetCard, entry.rawEnVal || '', entry.rawZhVal || '');
   }
@@ -3201,7 +3071,7 @@
     });
   }
 
-  function confirmAndForceLearnCard(cardId) {
+  async function confirmAndForceLearnCard(cardId) {
     const snap = activeQuestionSnapshot && activeQuestionSnapshot.id === cardId
       ? activeQuestionSnapshot
       : userData.cards.find(c => c.id === cardId);
@@ -3223,6 +3093,7 @@
 
     card.fibIndex = nextIndex;
     card.dueDate = addDaysToLogicalDate(today, intervalDays);
+    card.updatedAt = Date.now();
     delete card.lockedDate;
 
     userData.dailyLog.remainingIds = userData.dailyLog.remainingIds.filter(id => id !== card.id);
@@ -3233,7 +3104,7 @@
 
     isViewingWrongAnswer = false;
     isSubmitting = false;
-    saveState(false);
+    await saveState();
     updateTopCounters();
     renderReviewCard(false);
   }
@@ -3389,6 +3260,7 @@
       const wasInTodayRemaining = isCardInTodayRemaining(card.id);
 
       card.shownCount = (typeof card.shownCount === 'number' ? card.shownCount : 0) + 1;
+      card.updatedAt = Date.now();
       userData.dailyLog.totalAttempts = (userData.dailyLog.totalAttempts || 0) + 1;
 
       if (isCorrect) {
@@ -3408,7 +3280,7 @@
           }
         }
 
-        saveState(false);
+        await saveState();
         updateTopCounters();
 
         await Promise.all([
@@ -3433,7 +3305,7 @@
           }
         }
 
-        saveState(false);
+        await saveState();
         updateTopCounters();
 
         await Promise.all([
@@ -3516,8 +3388,64 @@
     renderWordList();
   }
 
-  window.addEventListener('DOMContentLoaded', () => {
-    loadLocalState();
+  Object.assign(window, {
+    switchTab,
+    previewSpeech,
+    checkDuplicateWordLive,
+    addWordCard,
+    scheduleGlobalSearch,
+    clearGlobalSearch,
+    runGlobalSearch,
+    openEditCardPanel,
+    closeEditCardPanel,
+    saveEditedCard,
+    resetSingleCardAsNew,
+    deleteCard,
+    addCategory,
+    resetAllCardsInSelectedCategory,
+    deleteSelectedCategory,
+    onManageCategoryChange,
+    goToWordListPage,
+    goBackToPreviousQuestion,
+    renderReviewCard,
+    syncLetterSlots,
+    syncChineseSlots,
+    confirmAndForceLearnCard,
+    deleteCurrentReviewCardWithPasscode,
+    submitAnswer,
+    finishWrongAnswerAndGoNext,
+    migrateLegacyLocalStorageToNewStore,
+    pushToCloud,
+    pullFromCloud,
+    exportFullBackupJson,
+    triggerImportBackupJson,
+    handleImportBackupFile
+  });
+
+  window.addEventListener('DOMContentLoaded', async () => {
+    try {
+      await openIndexedDB();
+      const idbData = await loadFullDataFromIndexedDB();
+      if (idbData) {
+        userData = idbData;
+        updateSyncBadge('💾 IndexedDB 已載入');
+      } else {
+        const legacyData = readLegacyLocalStorageData();
+        if (legacyData) {
+          userData = legacyData;
+          await saveFullDataToIndexedDB(userData);
+          updateSyncBadge('💾 已從舊本機載入');
+        } else {
+          userData = createDefaultUserData();
+          await saveFullDataToIndexedDB(userData);
+          updateSyncBadge('💾 IndexedDB 就緒');
+        }
+      }
+    } catch (e) {
+      updateSyncBadge('⚠️ IndexedDB 初始化異常');
+    }
+
+    rebuildDuplicateIndex();
     syncDailyRollover();
     refreshAllUI();
   });
