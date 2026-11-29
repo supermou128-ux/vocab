@@ -796,7 +796,7 @@
             <option value="adv.">adv. (副詞)</option>
             <option value="prep.">prep. (介系詞)</option>
             <option value="auxiliary verb(助動詞)">auxiliary verb(助動詞)</option>
-<option value="na">na (其他/片語)</option>
+            <option value="na">na (其他/片語)</option>
           </select>
         </div>
       </div>
@@ -844,7 +844,7 @@
               <option value="adv.">adv. (副詞)</option>
               <option value="prep.">prep. (介系詞)</option>
               <option value="auxiliary verb(助動詞)">auxiliary verb(助動詞)</option>
-<option value="na">na (其他/片語)</option>
+              <option value="na">na (其他/片語)</option>
             </select>
           </div>
         </div>
@@ -934,6 +934,17 @@
           <div id="cloud-backup-list" style="display:flex; flex-direction:column; gap:8px;"></div>
         </div>
         <div id="cloud-sync-msg" style="margin-top:12px; font-weight:700; color:#2E7D32;"></div>
+        <div style="margin-top:16px; padding-top:14px; border-top:2px dashed #C5E1A5;">
+          <div style="font-weight:900; color:#33691E; margin-bottom:8px;">🧪 除錯測試按鈕（按下去後把下方訊息貼給助手）：</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="btn-diag-env" type="button" class="btn btn-sm btn-secondary" onclick="runDiagEnvCheck()">1️⃣ 檢查設定與大小</button>
+            <button id="btn-diag-get" type="button" class="btn btn-sm btn-secondary" onclick="runDiagGetTest()">2️⃣ 測試 GET 讀取</button>
+            <button id="btn-diag-put-min" type="button" class="btn btn-sm btn-primary" onclick="runDiagPutMinimalTest()">3️⃣ 測試 PUT 極簡寫入</button>
+            <button id="btn-diag-put-full" type="button" class="btn btn-sm btn-danger" onclick="runDiagPutFullDryTest()">4️⃣ 測試 PUT 完整寫入</button>
+            <button type="button" class="btn btn-sm btn-yellow" onclick="copyDiagLog()">📋 複製診斷訊息</button>
+          </div>
+          <pre id="cloud-diag-output" style="display:none; margin-top:10px; background:#263238; color:#ECEFF1; padding:12px; border-radius:12px; font-size:0.82rem; line-height:1.5; white-space:pre-wrap; word-break:break-all; max-height:320px; overflow:auto;"></pre>
+        </div>
       </div>
     </div>
   </div>
@@ -1497,6 +1508,7 @@
     const metaPayload = {
       userName: FIXED_USER,
       updatedAt: userData.updatedAt,
+      lastSyncedBackupName: userData.lastSyncedBackupName || '',
       categories: userData.categories,
       dailyLog: userData.dailyLog,
       chunkCount: writtenChunks,
@@ -1615,7 +1627,7 @@
   }
 
   function setSyncButtonsDisabled(disabled) {
-    ['btn-push-cloud', 'btn-pull-cloud', 'btn-history-cloud'].forEach(id => {
+    ['btn-push-cloud', 'btn-pull-cloud', 'btn-history-cloud', 'btn-diag-env', 'btn-diag-get', 'btn-diag-put-min', 'btn-diag-put-full'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.disabled = disabled;
     });
@@ -1786,11 +1798,19 @@
       }
 
       let existingBackups = [];
+      let remoteFetchSucceeded = false;
       try {
         const existingRecord = await fetchRemoteRecord(binId, apiKey);
-        existingBackups = extractBackupsFromRecord(existingRecord);
+        if (existingRecord) {
+          existingBackups = extractBackupsFromRecord(existingRecord);
+          remoteFetchSucceeded = true;
+        }
       } catch (e) {
-        existingBackups = extractBackupsFromRecord(userData);
+        existingBackups = [];
+      }
+
+      if (!remoteFetchSucceeded && Array.isArray(userData.cachedCloudBackups) && userData.cachedCloudBackups.length > 0) {
+        existingBackups = userData.cachedCloudBackups.slice(0, MAX_CLOUD_BACKUPS);
       }
 
       const newEntry = buildSnapshotEntry(userData, backupName);
@@ -1809,24 +1829,34 @@
       };
 
       const serialized = JSON.stringify(cloudPayload);
+      const putHeaders = {
+        'Content-Type': 'application/json',
+        'X-Master-Key': apiKey
+      };
+      if (!apiKey.startsWith('$2a$') && !apiKey.startsWith('$2b$')) {
+        putHeaders['X-Access-Key'] = apiKey;
+      }
       const res = await fetchWithTimeout(
         `https://api.jsonbin.io/v3/b/${encodeURIComponent(binId)}`,
         {
           method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-Master-Key': apiKey
-          },
+          headers: putHeaders,
           body: serialized
         },
         SYNC_TIMEOUT_MS
       );
 
       if (!res.ok) {
-        throw new Error(`HTTP ${res.status}`);
+        let detail = '';
+        try {
+          const errJson = await res.json();
+          detail = errJson && (errJson.message || errJson.error) ? ` - ${errJson.message || errJson.error}` : '';
+        } catch (parseErr) {}
+        throw new Error(`HTTP ${res.status}${detail}`);
       }
 
       userData.lastSyncedBackupName = backupName;
+      userData.cachedCloudBackups = nextBackups;
       writeLocalStateChunked();
       updateSyncBadge(`☁️ 已同步 ${backupName}`);
 
@@ -1838,11 +1868,248 @@
       if (showNotice && msgEl) {
         msgEl.textContent = e.name === 'AbortError'
           ? '⚠️ 上傳逾時（已超過 60 秒），目前本機資料已安全保留。'
-          : `⚠️ 上傳失敗（${e.message || '網路或金鑰錯誤'}），目前本機資料已安全保留。`;
+          : `⚠️ 上傳失敗（${e.message || '網路或金鑰錯誤'}）${String(e.message || '').includes('403') ? ' — 請檢查 Cloud Bin ID 是否屬於此 Master Key，或 Master Key 是否有該 Bin 的寫入權限' : ''}，目前本機資料已安全保留。`;
       }
     } finally {
       isSyncing = false;
       setSyncButtonsDisabled(false);
+    }
+  }
+
+  function setDiagLog(text) {
+    const el = document.getElementById('cloud-diag-output');
+    if (el) {
+      el.style.display = 'block';
+      el.textContent = text;
+    }
+    const msgEl = document.getElementById('cloud-sync-msg');
+    if (msgEl) {
+      msgEl.textContent = '🧪 診斷結果已更新，請複製下方完整訊息貼給助手。';
+    }
+  }
+
+  function maskKeyPreview(key) {
+    const k = String(key || '');
+    if (!k) return '(empty)';
+    if (k.length <= 10) return `${k.slice(0, 3)}***(len=${k.length})`;
+    return `${k.slice(0, 7)}...${k.slice(-4)}(len=${k.length})`;
+  }
+
+  async function runDiagEnvCheck() {
+    saveCloudConfig();
+    const { binId, apiKey } = getActiveCloudConfig();
+    let savedCfgRaw = null;
+    try {
+      savedCfgRaw = localStorage.getItem(CLOUD_CFG_KEY);
+    } catch (e) {
+      savedCfgRaw = 'localStorage error: ' + e.message;
+    }
+
+    const cards = Array.isArray(userData.cards) ? userData.cards : [];
+    const samplePayload = {
+      userName: FIXED_USER,
+      updatedAt: userData.updatedAt || Date.now(),
+      latestBackupName: formatBackupTimestamp(new Date()),
+      totalCards: cards.length,
+      categories: userData.categories || [],
+      cards,
+      dailyLog: userData.dailyLog || {},
+      backups: Array.isArray(userData.cachedCloudBackups) ? userData.cachedCloudBackups.slice(0, MAX_CLOUD_BACKUPS) : []
+    };
+    const fullJsonStr = JSON.stringify(samplePayload);
+    const fullBytes = new Blob([fullJsonStr]).size;
+
+    const lines = [
+      '=== [測試 1] 本機設定與 Payload 大小檢查 ===',
+      `時間: ${new Date().toISOString()}`,
+      `目前 Bin ID: ${binId} (預設: ${DEFAULT_BIN_ID}, 是否相同: ${binId === DEFAULT_BIN_ID})`,
+      `目前 Key: ${maskKeyPreview(apiKey)} (預設: ${maskKeyPreview(DEFAULT_MASTER_KEY)}, 是否相同: ${apiKey === DEFAULT_MASTER_KEY})`,
+      `Key 前綴: ${apiKey.startsWith('$2a$') || apiKey.startsWith('$2b$') ? 'bcrypt/MasterKey' : 'AccessKey/Other'}`,
+      `localStorage [${CLOUD_CFG_KEY}]: ${savedCfgRaw}`,
+      `本機字卡數: ${cards.length} / 分類數: ${(userData.categories || []).length}`,
+      `完整上傳 Payload 大小: ${(fullBytes / 1024).toFixed(2)} KB (${fullBytes} bytes)`,
+      `isSyncing: ${isSyncing}`
+    ];
+    setDiagLog(lines.join('\n'));
+  }
+
+  async function runDiagGetTest() {
+    if (isSyncing) return;
+    isSyncing = true;
+    setSyncButtonsDisabled(true);
+    saveCloudConfig();
+    const { binId, apiKey } = getActiveCloudConfig();
+    const url = `https://api.jsonbin.io/v3/b/${encodeURIComponent(binId)}/latest`;
+    const started = Date.now();
+    try {
+      const res = await fetchWithTimeout(url, {
+        method: 'GET',
+        headers: { 'X-Master-Key': apiKey }
+      }, SYNC_TIMEOUT_MS);
+      const elapsed = Date.now() - started;
+      const bodyText = await res.text();
+      let parsed = null;
+      try { parsed = JSON.parse(bodyText); } catch (e) {}
+
+      const rec = parsed && parsed.record ? parsed.record : null;
+      const lines = [
+        '=== [測試 2] 雲端 GET /latest 測試 ===',
+        `耗時: ${elapsed} ms`,
+        `URL: ${url}`,
+        `HTTP Status: ${res.status} ${res.statusText}`,
+        `回應大小: ${bodyText.length} chars`,
+        `record 存在: ${Boolean(rec)}`,
+        `record.latestBackupName: ${rec && rec.latestBackupName ? rec.latestBackupName : '(none)'}`,
+        `record.totalCards: ${rec && typeof rec.totalCards !== 'undefined' ? rec.totalCards : (rec && Array.isArray(rec.cards) ? rec.cards.length : '(none)')}`,
+        `record.backups 數量: ${rec && Array.isArray(rec.backups) ? rec.backups.length : 0}`,
+        `原始回應摘要(前400字): ${bodyText.slice(0, 400)}`
+      ];
+      setDiagLog(lines.join('\n'));
+    } catch (e) {
+      setDiagLog([
+        '=== [測試 2] 雲端 GET /latest 例外 ===',
+        `耗時: ${Date.now() - started} ms`,
+        `Error Name: ${e.name}`,
+        `Error Message: ${e.message}`
+      ].join('\n'));
+    } finally {
+      isSyncing = false;
+      setSyncButtonsDisabled(false);
+    }
+  }
+
+  async function runDiagPutMinimalTest() {
+    if (isSyncing) return;
+    isSyncing = true;
+    setSyncButtonsDisabled(true);
+    saveCloudConfig();
+    const { binId, apiKey } = getActiveCloudConfig();
+    const url = `https://api.jsonbin.io/v3/b/${encodeURIComponent(binId)}`;
+    const started = Date.now();
+    const diagStamp = formatBackupTimestamp(new Date());
+    const minBody = JSON.stringify({
+      diagPing: diagStamp,
+      userName: FIXED_USER,
+      updatedAt: Date.now()
+    });
+    const headers = {
+      'Content-Type': 'application/json',
+      'X-Master-Key': apiKey
+    };
+    try {
+      const res = await fetchWithTimeout(url, {
+        method: 'PUT',
+        headers,
+        body: minBody
+      }, SYNC_TIMEOUT_MS);
+      const elapsed = Date.now() - started;
+      const respText = await res.text();
+      const lines = [
+        '=== [測試 3] 雲端 PUT 極簡測試（僅送 diagPing） ===',
+        `耗時: ${elapsed} ms`,
+        `URL: ${url}`,
+        `送出 Header Keys: ${Object.keys(headers).join(', ')}`,
+        `送出 Body 大小: ${minBody.length} bytes`,
+        `HTTP Status: ${res.status} ${res.statusText}`,
+        `伺服器完整回應: ${respText}`
+      ];
+      setDiagLog(lines.join('\n'));
+    } catch (e) {
+      setDiagLog([
+        '=== [測試 3] 雲端 PUT 極簡測試例外 ===',
+        `耗時: ${Date.now() - started} ms`,
+        `Error Name: ${e.name}`,
+        `Error Message: ${e.message}`
+      ].join('\n'));
+    } finally {
+      isSyncing = false;
+      setSyncButtonsDisabled(false);
+    }
+  }
+
+  async function runDiagPutFullDryTest() {
+    if (isSyncing) return;
+    isSyncing = true;
+    setSyncButtonsDisabled(true);
+    saveCloudConfig();
+    const { binId, apiKey } = getActiveCloudConfig();
+    const url = `https://api.jsonbin.io/v3/b/${encodeURIComponent(binId)}`;
+    const started = Date.now();
+    const backupName = formatBackupTimestamp(new Date());
+
+    try {
+      let existingBackups = [];
+      let getStatus = 'not_run';
+      try {
+        const gRes = await fetchWithTimeout(`${url}/latest`, {
+          headers: { 'X-Master-Key': apiKey }
+        }, SYNC_TIMEOUT_MS);
+        getStatus = `${gRes.status} ${gRes.statusText}`;
+        if (gRes.ok) {
+          const gJson = await gRes.json();
+          if (gJson && gJson.record) {
+            existingBackups = extractBackupsFromRecord(gJson.record);
+          }
+        }
+      } catch (ge) {
+        getStatus = `ERR: ${ge.name} ${ge.message}`;
+      }
+
+      const newEntry = buildSnapshotEntry(userData, backupName);
+      const nextBackups = [newEntry, ...existingBackups.filter(b => b.backupName !== backupName)].slice(0, MAX_CLOUD_BACKUPS);
+      const fullPayload = {
+        userName: FIXED_USER,
+        updatedAt: newEntry.updatedAt,
+        latestBackupName: backupName,
+        totalCards: newEntry.totalCards,
+        categories: newEntry.categories,
+        cards: newEntry.cards,
+        dailyLog: newEntry.dailyLog,
+        backups: nextBackups
+      };
+      const serialized = JSON.stringify(fullPayload);
+      const byteLen = new Blob([serialized]).size;
+
+      const pRes = await fetchWithTimeout(url, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Master-Key': apiKey
+        },
+        body: serialized
+      }, SYNC_TIMEOUT_MS);
+      const elapsed = Date.now() - started;
+      const respText = await pRes.text();
+
+      setDiagLog([
+        '=== [測試 4] 雲端 PUT 完整 Payload 測試 ===',
+        `耗時: ${elapsed} ms`,
+        `前置 GET 狀態: ${getStatus} (既有備份數: ${existingBackups.length})`,
+        `合併後 backups 數: ${nextBackups.length}`,
+        `送出 Body 大小: ${(byteLen / 1024).toFixed(2)} KB (${byteLen} bytes)`,
+        `PUT HTTP Status: ${pRes.status} ${pRes.statusText}`,
+        `伺服器完整回應: ${respText}`
+      ].join('\n'));
+    } catch (e) {
+      setDiagLog([
+        '=== [測試 4] 雲端 PUT 完整 Payload 例外 ===',
+        `耗時: ${Date.now() - started} ms`,
+        `Error Name: ${e.name}`,
+        `Error Message: ${e.message}`
+      ].join('\n'));
+    } finally {
+      isSyncing = false;
+      setSyncButtonsDisabled(false);
+    }
+  }
+
+  function copyDiagLog() {
+    const el = document.getElementById('cloud-diag-output');
+    if (!el || !el.textContent) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(el.textContent).then(() => {
+        alert('✅ 已複製診斷訊息到剪貼簿！');
+      }).catch(() => {});
     }
   }
 
