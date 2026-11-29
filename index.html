@@ -1583,7 +1583,7 @@
     const activeCfg = getActiveCloudConfig();
     document.getElementById('cloud-bin-id').value = activeCfg.binId;
     document.getElementById('cloud-api-key').value = activeCfg.apiKey;
-    updateSyncBadge('☁️ 已啟用雲端同步');
+    updateSyncBadge('☁️ 手動同步模式');
   }
 
   function updateSyncBadge(text) {
@@ -3105,11 +3105,10 @@
     renderWordList();
   }
 
-  window.addEventListener('DOMContentLoaded', async () => {
+  window.addEventListener('DOMContentLoaded', () => {
     loadLocalState();
     syncDailyRollover();
     refreshAllUI();
-    await pullFromCloud(false);
   });
 </script>
 </body>
