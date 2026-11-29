@@ -911,14 +911,12 @@
       <h2 style="margin-top:0; color:#33691E;">☁️ IndexedDB + Firebase Firestore 同步與備份</h2>
       <div class="sync-box">
         <p style="margin-top:0; line-height:1.6;">
-          本機採用 <strong>IndexedDB</strong> 搭配雲端 <strong>Firebase Firestore</strong>（專案：<code>serenevocab-50335</code>），支援最高 <strong>100,000 張字卡</strong>分批讀寫，雲端不再保留最近五份備份：<br>
-          • <strong>資料轉移</strong>：將本機舊儲存（iPad / 瀏覽器既有字卡與所有狀態）轉移至 IndexedDB 並備份至 Firebase（完成後之後無需再按）。<br>
+          本機完全運行於 <strong>IndexedDB</strong> 並搭配雲端 <strong>Firebase Firestore</strong>（專案：<code>serenevocab-50335</code>），支援最高 <strong>100,000 張字卡</strong>分批讀寫：<br>
           • <strong>手動上傳 / 下載</strong>：皆為手動操作；<strong>下載時一律全部覆蓋本機</strong>（含字卡、字卡狀態與答題狀態）。<br>
           • <strong>手動匯出 / 匯入</strong>：匯出完整備份檔；<strong>匯入時一律全部覆蓋本機</strong>。
         </p>
 
         <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
-          <button id="btn-migrate-data" class="btn btn-purple" type="button" onclick="migrateLegacyLocalStorageToNewStore()">🚀 資料轉移（舊本機 ➜ IndexedDB + Firebase）</button>
           <button id="btn-push-cloud" class="btn btn-secondary" type="button" onclick="pushToCloud(true)">⬆️ 手動上傳至 Firebase</button>
           <button id="btn-pull-cloud" class="btn btn-yellow" type="button" onclick="pullFromCloud(true)">⬇️ 手動從 Firebase 下載（全量覆蓋本機）</button>
         </div>
@@ -941,8 +939,7 @@
     collection,
     doc,
     getDocs,
-    writeBatch,
-    deleteDoc
+    writeBatch
   } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
 
   const FIXED_USER = 'Serene';
@@ -961,22 +958,6 @@
   const FIRESTORE_META_COL = 'serene_meta';
   const FIRESTORE_META_DOC_ID = 'serene_main_state';
   const BATCH_LIMIT = 450;
-
-  const LEGACY_META_KEY = 'serene_fib_vocab_meta_v13';
-  const LEGACY_CHUNK_PREFIX = 'serene_fib_vocab_chunk_v13_';
-  const LEGACY_KEYS = [
-    'serene_fib_vocab_meta_v12',
-    'serene_fib_vocab_data_v11',
-    'serene_fib_vocab_data_v10',
-    'serene_fib_vocab_data_v9',
-    'serene_fib_vocab_data_v8',
-    'serene_fib_vocab_data_v7',
-    'serene_fib_vocab_data_v6',
-    'serene_fib_vocab_data_v5',
-    'serene_fib_vocab_data_v4',
-    'serene_fib_vocab_data_v3',
-    'serene_fib_vocab_data_v2'
-  ];
 
   const firebaseConfig = {
     apiKey: "AIzaSyAVDf3ss3bx_Zah1SS2ebnxE5gTDik8Gqk",
@@ -1338,43 +1319,6 @@
     });
   }
 
-  function readLegacyLocalStorageData() {
-    try {
-      const rawMeta = localStorage.getItem(LEGACY_META_KEY);
-      if (rawMeta) {
-        const meta = JSON.parse(rawMeta);
-        const chunkCount = typeof meta.chunkCount === 'number' ? meta.chunkCount : 0;
-        const assembledCards = [];
-        for (let i = 0; i < chunkCount; i++) {
-          const rawChunk = localStorage.getItem(`${LEGACY_CHUNK_PREFIX}${i}`);
-          if (rawChunk) {
-            const arr = JSON.parse(rawChunk);
-            if (Array.isArray(arr)) {
-              for (let j = 0; j < arr.length; j++) {
-                assembledCards.push(arr[j]);
-              }
-            }
-          }
-        }
-        return normalizeFullDataShape({
-          ...meta,
-          cards: assembledCards
-        });
-      }
-    } catch (e) {}
-
-    for (let i = 0; i < LEGACY_KEYS.length; i++) {
-      try {
-        const rawData = localStorage.getItem(LEGACY_KEYS[i]);
-        if (rawData) {
-          const parsed = JSON.parse(rawData);
-          return normalizeFullDataShape(parsed);
-        }
-      } catch (e) {}
-    }
-    return null;
-  }
-
   function rebuildDuplicateIndex() {
     const map = new Map();
     for (let i = 0; i < userData.cards.length; i++) {
@@ -1708,7 +1652,7 @@
   }
 
   function setSyncButtonsDisabled(disabled) {
-    ['btn-migrate-data', 'btn-push-cloud', 'btn-pull-cloud', 'btn-export-json', 'btn-import-json'].forEach(id => {
+    ['btn-push-cloud', 'btn-pull-cloud', 'btn-export-json', 'btn-import-json'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.disabled = disabled;
     });
@@ -1722,22 +1666,6 @@
       updateSyncBadge('💾 IndexedDB 已存檔');
     } catch (e) {
       updateSyncBadge('⚠️ IndexedDB 寫入失敗');
-    }
-  }
-
-  async function commitBatchOps(ops) {
-    for (let i = 0; i < ops.length; i += BATCH_LIMIT) {
-      const slice = ops.slice(i, i + BATCH_LIMIT);
-      const batch = writeBatch(db);
-      for (let j = 0; j < slice.length; j++) {
-        const op = slice[j];
-        if (op.type === 'set') {
-          batch.set(op.ref, op.data);
-        } else if (op.type === 'delete') {
-          batch.delete(op.ref);
-        }
-      }
-      await batch.commit();
     }
   }
 
@@ -1868,64 +1796,6 @@
     syncDailyRollover();
     refreshAllUI();
     updateSyncBadge(statusText);
-  }
-
-  async function migrateLegacyLocalStorageToNewStore() {
-    if (isSyncing) return;
-    const legacy = readLegacyLocalStorageData();
-    const sourceData = legacy || normalizeFullDataShape(userData);
-    const cardCount = sourceData.cards.length;
-    const catCount = sourceData.categories.length;
-
-    if (!confirm(
-      `🚀 確定要執行「資料轉移」嗎？\n` +
-      `• 來源：${legacy ? '本機舊儲存（localStorage）' : '目前本機資料'}\n` +
-      `• 共 ${catCount} 個分類、${cardCount} 張字卡與作答狀態\n` +
-      `• 將寫入本機 IndexedDB 並備份至 Firebase Firestore\n` +
-      `• 轉移完成後，之後無需再按此按鈕。`
-    )) {
-      return;
-    }
-
-    isSyncing = true;
-    setSyncButtonsDisabled(true);
-    const msgEl = document.getElementById('cloud-sync-msg');
-
-    try {
-      updateSyncBadge('🚀 轉移中...');
-      if (msgEl) msgEl.textContent = `⏳ 正在將 ${cardCount} 張字卡寫入本機 IndexedDB...`;
-
-      const normalized = normalizeFullDataShape(sourceData);
-      await saveFullDataToIndexedDB(normalized);
-      userData = normalized;
-      rebuildDuplicateIndex();
-
-      if (msgEl) msgEl.textContent = `⏳ 正在分批備份 ${cardCount} 張字卡至 Firebase Firestore...`;
-      await syncFullStateToFirestore(userData, (doneOps, totalOps) => {
-        if (msgEl) {
-          msgEl.textContent = `⏳ 正在分批寫入 Firebase Firestore（${doneOps} / ${totalOps} 筆操作）...`;
-        }
-      });
-
-      syncDailyRollover();
-      refreshAllUI();
-      updateSyncBadge('☁️ 轉移完成');
-      if (msgEl) {
-        msgEl.textContent =
-          `✅ 資料轉移完成！\n` +
-          `• 已寫入本機 IndexedDB：${userData.categories.length} 個分類、${userData.cards.length} 張字卡與完整作答狀態\n` +
-          `• 已備份至 Firebase Firestore\n` +
-          `• 之後無需再按「資料轉移」按鈕。`;
-      }
-    } catch (e) {
-      updateSyncBadge('⚠️ 轉移失敗');
-      if (msgEl) {
-        msgEl.textContent = `⚠️ 資料轉移失敗：${e.message || '請檢查網路或 Firebase 規則'}`;
-      }
-    } finally {
-      isSyncing = false;
-      setSyncButtonsDisabled(false);
-    }
   }
 
   async function pushToCloud(showNotice = false) {
@@ -3414,7 +3284,6 @@
     deleteCurrentReviewCardWithPasscode,
     submitAnswer,
     finishWrongAnswerAndGoNext,
-    migrateLegacyLocalStorageToNewStore,
     pushToCloud,
     pullFromCloud,
     exportFullBackupJson,
@@ -3430,16 +3299,9 @@
         userData = idbData;
         updateSyncBadge('💾 IndexedDB 已載入');
       } else {
-        const legacyData = readLegacyLocalStorageData();
-        if (legacyData) {
-          userData = legacyData;
-          await saveFullDataToIndexedDB(userData);
-          updateSyncBadge('💾 已從舊本機載入');
-        } else {
-          userData = createDefaultUserData();
-          await saveFullDataToIndexedDB(userData);
-          updateSyncBadge('💾 IndexedDB 就緒');
-        }
+        userData = createDefaultUserData();
+        await saveFullDataToIndexedDB(userData);
+        updateSyncBadge('💾 IndexedDB 就緒');
       }
     } catch (e) {
       updateSyncBadge('⚠️ IndexedDB 初始化異常');
