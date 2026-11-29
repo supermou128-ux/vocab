@@ -594,6 +594,7 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 14px;
+      align-items: start;
     }
 
     @media (max-width: 720px) {
@@ -604,10 +605,14 @@
     .form-group {
       margin-bottom: 14px;
       text-align: left;
+      min-width: 0;
     }
 
     .form-group label {
-      display: block;
+      display: flex;
+      align-items: center;
+      min-height: 2.4em;
+      line-height: 1.25;
       font-weight: 700;
       margin-bottom: 6px;
       color: var(--text-main);
@@ -779,8 +784,8 @@
 
       <div class="grid-2">
         <div class="form-group">
-          <label>3. 英文單字（雙引號內為直接提示，如 dis"a"pe"ar"）</label>
-          <div style="display:flex; gap:8px;">
+          <label>3. 英文單字（"..."為直接提示）</label>
+          <div style="display:flex; gap:8px; align-items:center;">
             <input type="text" id="word-en" placeholder='例如：dis"a"pe"ar" 或 advertisement' oninput="checkDuplicateWordLive()" />
             <button class="btn btn-secondary btn-sm" type="button" onclick="previewSpeech()" style="white-space:nowrap;">🔊 試聽</button>
           </div>
@@ -815,7 +820,7 @@
     </div>
 
     <div id="tab-categories" class="tab-panel">
-      <h2 style="margin-top:0; color:var(--accent-purple);">📁 分類與全字庫搜尋 / 修改（支援 100,000 張）</h2>
+      <h2 style="margin-top:0; color:var(--accent-purple);">📁 分類與全字庫搜尋 / 修改（單分類上限 2,000 張，總上限 100,000 張）</h2>
 
       <div class="form-group">
         <label>🔍 全字庫搜尋（一次比對全部字卡，可查英文或中文）：</label>
@@ -831,7 +836,7 @@
         <input type="hidden" id="edit-card-id" />
         <div class="grid-2">
           <div class="form-group">
-            <label>英文單字（雙引號內為直接提示，如 dis"a"pe"ar"）</label>
+            <label>英文單字（"..."為直接提示）</label>
             <input type="text" id="edit-card-en" />
           </div>
           <div class="form-group">
@@ -860,7 +865,7 @@
 
       <div style="display:flex; gap:10px; margin-bottom:20px;">
         <input type="text" id="new-cat-name" placeholder="輸入新分類名稱（例如：動物、學校單字）..." onkeypress="if(event.key==='Enter') addCategory()" />
-        <button class="btn btn-purple" onclick="addCategory()" style="white-space:nowrap;">➕ 新增分類</button>
+        <button id="btn-add-category" class="btn btn-purple" type="button" onclick="addCategory()" style="white-space:nowrap;">➕ 新增分類</button>
       </div>
 
       <div class="form-group">
@@ -911,7 +916,7 @@
       <h2 style="margin-top:0; color:#33691E;">☁️ IndexedDB + Firebase Firestore 同步與備份</h2>
       <div class="sync-box">
         <p style="margin-top:0; line-height:1.6;">
-          本機完全運行於 <strong>IndexedDB</strong> 並搭配雲端 <strong>Firebase Firestore</strong>（專案：<code>serenevocab-50335</code>），支援最高 <strong>100,000 張字卡</strong>分批讀寫：<br>
+          本機完全運行於 <strong>IndexedDB</strong> 並搭配雲端 <strong>Firebase Firestore</strong>（專案：<code>serenevocab-50335</code>），單一分類最多 <strong>2,000 張字卡</strong>、所有分類合計最高 <strong>100,000 張字卡</strong>：<br>
           • <strong>手動上傳 / 下載</strong>：皆為手動操作；<strong>下載時一律全部覆蓋本機</strong>（含字卡、字卡狀態與答題狀態）。<br>
           • <strong>手動匯出 / 匯入</strong>：匯出完整備份檔；<strong>匯入時一律全部覆蓋本機</strong>。
         </p>
@@ -944,8 +949,27 @@
 
   const FIXED_USER = 'Serene';
   const FIB_SEQUENCE = [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377];
-  const MAX_CARDS_PER_CATEGORY = 100000;
+  const MAX_CARDS_PER_CATEGORY = 2000;
+  const MAX_TOTAL_CARDS = 100000;
   const PASSCODE_VALUE = '0000';
+
+  const POS_LABEL_MAP = {
+    'n.': 'n. (名詞)',
+    'v.': 'v. (動詞)',
+    'pt.': 'pt. (過去式)',
+    'adj.': 'adj. (形容詞)',
+    'adv.': 'adv. (副詞)',
+    'prep.': 'prep. (介系詞)',
+    'auxiliary verb(助動詞)': 'auxiliary verb(助動詞)',
+    'na': 'na (其他/片語)'
+  };
+
+  function formatPosWithLabel(posCode) {
+    const raw = String(posCode || '').trim();
+    if (!raw) return 'n. (名詞)';
+    if (raw.includes('(') && raw.includes(')')) return raw;
+    return POS_LABEL_MAP[raw] || raw;
+  }
 
   const IDB_DB_NAME = 'SereneVocabIDB_v1';
   const IDB_DB_VERSION = 1;
@@ -982,6 +1006,7 @@
   let isSubmitting = false;
   let isViewingWrongAnswer = false;
   let isSyncing = false;
+  let isAddingCategory = false;
   let lastShownCardId = null;
   let chartInstance = null;
   let preferredVoice = null;
@@ -2152,21 +2177,38 @@
   }
 
   async function addCategory() {
+    if (isAddingCategory) return;
     const input = document.getElementById('new-cat-name');
-    const name = input.value.trim();
-    if (!name) return;
+    const addBtn = document.getElementById('btn-add-category');
+    const name = input ? input.value.trim() : '';
+    if (!name) {
+      alert('請先輸入新分類名稱喔！');
+      input?.focus();
+      return;
+    }
     if (userData.categories.some(c => c.name === name)) {
       alert('這個分類已經存在囉！');
       return;
     }
-    const newCat = { id: 'cat_' + Date.now(), name };
-    userData.categories.push(newCat);
-    await saveState();
-    input.value = '';
-    currentListPage = 1;
-    populateCategorySelects();
-    document.getElementById('manage-cat-select').value = newCat.id;
-    renderWordList();
+
+    isAddingCategory = true;
+    if (addBtn) addBtn.disabled = true;
+    try {
+      const newCat = { id: 'cat_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), name };
+      userData.categories.push(newCat);
+      await saveState();
+      if (input) input.value = '';
+      currentListPage = 1;
+      populateCategorySelects();
+      const manageSelect = document.getElementById('manage-cat-select');
+      if (manageSelect) manageSelect.value = newCat.id;
+      renderWordList();
+    } catch (e) {
+      alert(`新增分類失敗：${e.message || '未知錯誤'}`);
+    } finally {
+      isAddingCategory = false;
+      if (addBtn) addBtn.disabled = false;
+    }
   }
 
   async function resetAllCardsInSelectedCategory() {
@@ -2322,7 +2364,7 @@
     refreshAllUI();
     runGlobalSearch(currentSearchPage);
     closeEditCardPanel();
-    alert(`✅ 已更新單字卡「${parseQuotedHintString(newEn).plainText}」(${newPos})！`);
+    alert(`✅ 已更新單字卡「${parseQuotedHintString(newEn).plainText}」(${formatPosWithLabel(newPos)})！`);
   }
 
   async function resetSingleCardAsNew(cardId) {
@@ -2396,7 +2438,7 @@
       return `
         <div class="dup-card-row">
           <div>
-            <strong>${escapeHtml(parseQuotedHintString(m.en).plainText)}</strong> (${escapeHtml(m.pos)}) — ${escapeHtml(parseQuotedHintString(m.zh).plainText)}
+            <strong>${escapeHtml(parseQuotedHintString(m.en).plainText)}</strong> (${escapeHtml(formatPosWithLabel(m.pos))}) — ${escapeHtml(parseQuotedHintString(m.zh).plainText)}
             <span style="color:var(--text-light); font-size:0.86rem;"> ｜ 分類：${escapeHtml(catName)} ｜ ${typeLabel}</span>
           </div>
           <button type="button" class="btn btn-sm btn-primary" onclick="openEditCardPanel('${m.id}')">✏️ 前往修改</button>
@@ -2435,7 +2477,11 @@
     const typesToCreate = selectedType === 'BOTH' ? ['1', '2'] : [selectedType];
     const catCards = userData.cards.filter(c => c.categoryId === categoryId);
     if (catCards.length + typesToCreate.length > MAX_CARDS_PER_CATEGORY) {
-      alert(`這個分類即將超過 ${MAX_CARDS_PER_CATEGORY} 個單字上限囉！`);
+      alert(`這個分類最多只能放 ${MAX_CARDS_PER_CATEGORY} 張單字卡喔（目前已有 ${catCards.length} 張）！請改選其他分類或新建分類。`);
+      return;
+    }
+    if (userData.cards.length + typesToCreate.length > MAX_TOTAL_CARDS) {
+      alert(`全字庫所有分類加總最多只能有 ${MAX_TOTAL_CARDS} 張單字卡喔（目前已有 ${userData.cards.length} 張）！`);
       return;
     }
 
@@ -2533,7 +2579,7 @@
       return `
         <div class="word-list-item ${c.type === '2' ? 'type2' : ''}">
           <div>
-            <strong>${escapeHtml(parseQuotedHintString(c.en).plainText)}</strong> (${escapeHtml(c.pos)}) — ${escapeHtml(parseQuotedHintString(c.zh).plainText)}
+            <strong>${escapeHtml(parseQuotedHintString(c.en).plainText)}</strong> (${escapeHtml(formatPosWithLabel(c.pos))}) — ${escapeHtml(parseQuotedHintString(c.zh).plainText)}
             <div style="font-size:0.84rem; color:var(--text-light); margin-top:2px;">
               📁 ${escapeHtml(catName)} ｜ ${typeTag} ｜ 出現 ${stats.shownCount} 次 / 錯 ${stats.wrongCount} 次
             </div>
@@ -2623,7 +2669,7 @@
     const info = document.getElementById('cat-count-info');
     const cards = userData.cards.filter(c => c.categoryId === catId);
 
-    info.textContent = `目前分類共有 ${cards.length} / ${MAX_CARDS_PER_CATEGORY} 張單字卡`;
+    info.textContent = `目前分類共有 ${cards.length} / ${MAX_CARDS_PER_CATEGORY} 張單字卡（全字庫共 ${userData.cards.length} / ${MAX_TOTAL_CARDS} 張）`;
 
     if (!cards.length) {
       container.innerHTML = `<p style="text-align:center; color:var(--text-light); padding:20px;">這個分類還沒有單字喔，快去新增吧！</p>`;
@@ -2644,11 +2690,12 @@
       const stats = normalizeCardStats(c);
       const plainEn = parseQuotedHintString(c.en).plainText;
       const plainZh = parseQuotedHintString(c.zh).plainText;
+      const posDisplay = formatPosWithLabel(c.pos);
 
       const leftDiv = document.createElement('div');
       const titleDiv = document.createElement('div');
       titleDiv.style.cssText = 'font-size:1.15rem; font-weight:700;';
-      titleDiv.innerHTML = `${escapeHtml(plainEn)} <span style="color:#00796B; font-size:0.95rem;">(${escapeHtml(c.pos)})</span> — ${escapeHtml(plainZh)} `;
+      titleDiv.innerHTML = `${escapeHtml(plainEn)} <span style="color:#00796B; font-size:0.95rem;">(${escapeHtml(posDisplay)})</span> — ${escapeHtml(plainZh)} `;
 
       const speakBtn = document.createElement('button');
       speakBtn.className = 'btn btn-sm btn-secondary';
@@ -2790,6 +2837,7 @@
     const parsedZh = parseQuotedHintString(card.zh);
     const stats = normalizeCardStats(card);
     const catName = userData.categories.find(c => c.id === card.categoryId)?.name || '未分類';
+    const posDisplay = formatPosWithLabel(card.pos);
     const inFailedToday = isCardInTodayFailed(card.id);
 
     const headerMetaHtml = `
@@ -2823,7 +2871,7 @@
           ${headerMetaHtml}
           <div id="question-body">
             <div class="prompt-chinese">${escapeHtml(parsedZh.plainText)}</div>
-            <div class="prompt-pos">詞性：${escapeHtml(card.pos)}</div>
+            <div class="prompt-pos">詞性：${escapeHtml(posDisplay)}</div>
             <div style="font-size:0.95rem; color:var(--text-light);">請填入英文單字（需填 ${parsedEn.unrevealedCount} 格，總共 ${parsedEn.segments.filter(x => x.text !== ' ').length} 格）：</div>
             <div class="letter-slots" id="letter-slots-box">${slotsHtml}</div>
             <div class="form-group" style="max-width:360px; margin:0 auto 16px;">
@@ -2850,7 +2898,7 @@
           ${headerMetaHtml}
           <div id="question-body">
             <div style="font-size:1.1rem; font-weight:700; color:var(--text-main); margin-top:6px;">🎧 聽發音，寫出英文和中文！</div>
-            <div class="prompt-pos" style="margin-top:8px; margin-bottom:6px;">詞性提示：${escapeHtml(card.pos)}</div>
+            <div class="prompt-pos" style="margin-top:8px; margin-bottom:6px;">詞性提示：${escapeHtml(posDisplay)}</div>
             <button id="review-play-audio-btn" class="audio-btn-big" type="button">🔊</button>
             <div id="review-audio-status" class="speech-status-hint">（點擊喇叭可以再聽一次喔）</div>
             <div style="margin-bottom:14px;"></div>
@@ -3028,6 +3076,7 @@
 
     const parsedEn = parseQuotedHintString(answerSnapshot.en);
     const parsedZh = parseQuotedHintString(answerSnapshot.zh);
+    const posDisplay = formatPosWithLabel(answerSnapshot.pos);
     const enDiff = buildEnglishDiffHtml(rawEnVal, answerSnapshot.en);
     const isEnCorrect = isUserAnswerAccepted(rawEnVal, answerSnapshot.en);
     const isZhCorrect = answerSnapshot.type === '2' ? isUserAnswerAccepted(rawZhVal, answerSnapshot.zh) : true;
@@ -3056,7 +3105,7 @@
       <div class="wrong-center-box">
         <div class="wrong-center-title">📖 答錯比對與基準答案</div>
         <div class="wrong-center-en">${escapeHtml(parsedEn.plainText)}</div>
-        <div class="prompt-pos" style="margin-bottom:8px;">詞性：${escapeHtml(answerSnapshot.pos)}</div>
+        <div class="prompt-pos" style="margin-bottom:8px;">詞性：${escapeHtml(posDisplay)}</div>
         <div class="wrong-center-zh">${escapeHtml(parsedZh.plainText)}</div>
         <div class="diff-detail-box">
           <div style="font-weight:900; color:#C62828; margin-bottom:4px;">🔍 錯誤處比對：</div>
