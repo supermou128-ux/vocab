@@ -90,6 +90,7 @@
     .btn-yellow { background: var(--accent-yellow); color: #4E342E; }
     .btn-danger { background: #EF5350; }
     .btn-sm { padding: 8px 14px; font-size: 0.92rem; border-radius: 12px; }
+    .btn-xs { padding: 5px 9px; font-size: 0.84rem; border-radius: 9px; box-shadow: 0 2px 0 rgba(0,0,0,0.12); }
 
     #app-screen {
       display: block;
@@ -636,12 +637,93 @@
     }
 
     .fib-pill {
+      display: inline-block;
       background: var(--accent-yellow);
       color: #4E342E;
       padding: 3px 10px;
       border-radius: 12px;
       font-size: 0.85rem;
       font-weight: 700;
+    }
+
+    .distractor-box {
+      background: #F3E5F5;
+      border: 2px dashed #BA68C8;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+
+    .distractor-tags-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      min-height: 12px;
+    }
+
+    .distractor-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #FFFFFF;
+      border: 2px solid #AB47BC;
+      color: #6A1B9A;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.94rem;
+      box-shadow: 0 2px 6px rgba(171, 71, 188, 0.12);
+    }
+
+    .distractor-tag-del {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: none;
+      background: #F8BBD0;
+      color: #880E4F;
+      font-weight: 900;
+      font-size: 0.82rem;
+      cursor: pointer;
+      padding: 0;
+      line-height: 1;
+    }
+
+    .distractor-tag-del:hover {
+      background: #EC407A;
+      color: #FFFFFF;
+    }
+
+    .pos-manager-panel {
+      display: none;
+      background: #E0F7FA;
+      border: 3px solid #26C6DA;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .pos-manager-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #FFFFFF;
+      border: 2px solid #B2EBF2;
+      border-radius: 12px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pos-manager-row input[type="text"] {
+      flex: 1;
+      min-width: 160px;
+      padding: 8px 12px;
+      font-size: 0.96rem;
     }
 
     .stat-summary {
@@ -793,16 +875,22 @@
         </div>
         <div class="form-group">
           <label>4. 單字詞性</label>
-          <select id="word-pos">
-            <option value="n.">n. (名詞)</option>
-            <option value="v.">v. (動詞)</option>
-            <option value="pt.">pt. (過去式)</option>
-            <option value="adj.">adj. (形容詞)</option>
-            <option value="adv.">adv. (副詞)</option>
-            <option value="prep.">prep. (介系詞)</option>
-            <option value="auxiliary verb(助動詞)">auxiliary verb(助動詞)</option>
-            <option value="na">na (其他/片語)</option>
-          </select>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <select id="word-pos"></select>
+            <button class="btn btn-purple btn-sm" type="button" onclick="togglePosManager('add')" style="white-space:nowrap;">⚙️ 編輯詞性</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="pos-manager-add" class="pos-manager-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+          <strong style="color:#006064; font-size:1.05rem;">⚙️ 編輯「單字詞性」下拉選單（新增 / 修改 / 刪除 / 調整順序）</strong>
+          <button type="button" class="btn btn-xs btn-danger" onclick="togglePosManager('add', false)">✖ 關閉</button>
+        </div>
+        <div id="pos-manager-list-add"></div>
+        <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+          <input type="text" id="new-pos-input-add" placeholder="輸入新詞性（例如：conj. (連接詞)）..." onkeypress="if(event.key==='Enter'){ event.preventDefault(); addCustomPosOption('add'); }" />
+          <button type="button" class="btn btn-sm btn-green" onclick="addCustomPosOption('add')" style="white-space:nowrap;">➕ 新增詞性</button>
         </div>
       </div>
 
@@ -814,6 +902,18 @@
       <div class="form-group">
         <label>5. 中文意思（雙引號內為直接提示，如 有“自”信的、在"..."之上）</label>
         <input type="text" id="word-zh" placeholder='例如：有“自”信的 或 在"..."之上' onkeypress="if(event.key==='Enter') addWordCard()" />
+      </div>
+
+      <div class="distractor-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+          <strong style="color:#6A1B9A;">🎯 6. 混淆詞（選填，0～10 個，供未來競賽選擇題使用）</strong>
+          <span id="add-distractor-count" style="font-size:0.88rem; font-weight:700; color:#8E24AA;">目前已新增：0 / 10 個</span>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <input type="text" id="add-distractor-input" placeholder="輸入混淆詞後按 Enter 或點加入，可連續新增..." onkeypress="if(event.key==='Enter'){ event.preventDefault(); addDistractorTag('add'); }" />
+          <button id="add-distractor-btn" class="btn btn-purple btn-sm" type="button" onclick="addDistractorTag('add')" style="white-space:nowrap;">➕ 加入</button>
+        </div>
+        <div id="add-distractor-tags" class="distractor-tags-wrap"></div>
       </div>
 
       <button class="btn btn-green" style="width:100%; font-size:1.15rem;" onclick="addWordCard()">💾 儲存單字卡（立即加入今日剩餘題數）</button>
@@ -841,22 +941,42 @@
           </div>
           <div class="form-group">
             <label>單字詞性</label>
-            <select id="edit-card-pos">
-              <option value="n.">n. (名詞)</option>
-              <option value="v.">v. (動詞)</option>
-              <option value="pt.">pt. (過去式)</option>
-              <option value="adj.">adj. (形容詞)</option>
-              <option value="adv.">adv. (副詞)</option>
-              <option value="prep.">prep. (介系詞)</option>
-              <option value="auxiliary verb(助動詞)">auxiliary verb(助動詞)</option>
-              <option value="na">na (其他/片語)</option>
-            </select>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <select id="edit-card-pos"></select>
+              <button class="btn btn-purple btn-sm" type="button" onclick="togglePosManager('edit')" style="white-space:nowrap;">⚙️ 編輯詞性</button>
+            </div>
           </div>
         </div>
+
+        <div id="pos-manager-edit" class="pos-manager-panel">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+            <strong style="color:#006064; font-size:1.05rem;">⚙️ 編輯「單字詞性」下拉選單（新增 / 修改 / 刪除 / 調整順序）</strong>
+            <button type="button" class="btn btn-xs btn-danger" onclick="togglePosManager('edit', false)">✖ 關閉</button>
+          </div>
+          <div id="pos-manager-list-edit"></div>
+          <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+            <input type="text" id="new-pos-input-edit" placeholder="輸入新詞性（例如：conj. (連接詞)）..." onkeypress="if(event.key==='Enter'){ event.preventDefault(); addCustomPosOption('edit'); }" />
+            <button type="button" class="btn btn-sm btn-green" onclick="addCustomPosOption('edit')" style="white-space:nowrap;">➕ 新增詞性</button>
+          </div>
+        </div>
+
         <div class="form-group">
           <label>中文意思（雙引號內為直接提示，如 有“自”信的、在"..."之上）</label>
           <input type="text" id="edit-card-zh" />
         </div>
+
+        <div class="distractor-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+            <strong style="color:#6A1B9A;">🎯 混淆詞（0～10 個，點 Tag 旁的 ✕ 可刪除）</strong>
+            <span id="edit-distractor-count" style="font-size:0.88rem; font-weight:700; color:#8E24AA;">目前已新增：0 / 10 個</span>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <input type="text" id="edit-distractor-input" placeholder="輸入混淆詞後按 Enter 或點加入..." onkeypress="if(event.key==='Enter'){ event.preventDefault(); addDistractorTag('edit'); }" />
+            <button id="edit-distractor-btn" class="btn btn-purple btn-sm" type="button" onclick="addDistractorTag('edit')" style="white-space:nowrap;">➕ 加入</button>
+          </div>
+          <div id="edit-distractor-tags" class="distractor-tags-wrap"></div>
+        </div>
+
         <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:8px;">
           <button class="btn btn-green btn-sm" type="button" onclick="saveEditedCard()">💾 儲存修改</button>
           <button class="btn btn-danger btn-sm" type="button" onclick="closeEditCardPanel()">取消</button>
@@ -951,24 +1071,69 @@
   const FIB_SEQUENCE = [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377];
   const MAX_CARDS_PER_CATEGORY = 2000;
   const MAX_TOTAL_CARDS = 100000;
+  const MAX_DISTRACTORS_PER_CARD = 10;
   const PASSCODE_VALUE = '0000';
 
-  const POS_LABEL_MAP = {
-    'n.': 'n. (名詞)',
-    'v.': 'v. (動詞)',
-    'pt.': 'pt. (過去式)',
-    'adj.': 'adj. (形容詞)',
-    'adv.': 'adv. (副詞)',
-    'prep.': 'prep. (介系詞)',
-    'auxiliary verb(助動詞)': 'auxiliary verb(助動詞)',
-    'na': 'na (其他/片語)'
-  };
+  const DEFAULT_POS_OPTIONS = [
+    { value: 'n.', label: 'n. (名詞)' },
+    { value: 'v.', label: 'v. (動詞)' },
+    { value: 'pt.', label: 'pt. (過去式)' },
+    { value: 'adj.', label: 'adj. (形容詞)' },
+    { value: 'adv.', label: 'adv. (副詞)' },
+    { value: 'prep.', label: 'prep. (介系詞)' },
+    { value: 'auxiliary verb(助動詞)', label: 'auxiliary verb(助動詞)' },
+    { value: 'na', label: 'na (其他/片語)' }
+  ];
+
+  function normalizePosOptionsList(rawList) {
+    if (!Array.isArray(rawList) || rawList.length === 0) {
+      return DEFAULT_POS_OPTIONS.map(item => ({ ...item }));
+    }
+    const result = [];
+    const seen = new Set();
+    for (let i = 0; i < rawList.length; i++) {
+      const item = rawList[i];
+      if (typeof item === 'string') {
+        const clean = item.trim();
+        if (!clean || seen.has(clean)) continue;
+        seen.add(clean);
+        result.push({ value: clean, label: clean });
+      } else if (item && typeof item === 'object') {
+        const val = String(item.value || item.label || '').trim();
+        const lbl = String(item.label || item.value || '').trim();
+        if (!val || seen.has(val)) continue;
+        seen.add(val);
+        result.push({ value: val, label: lbl || val });
+      }
+    }
+    return result.length > 0 ? result : DEFAULT_POS_OPTIONS.map(item => ({ ...item }));
+  }
 
   function formatPosWithLabel(posCode) {
     const raw = String(posCode || '').trim();
-    if (!raw) return 'n. (名詞)';
-    if (raw.includes('(') && raw.includes(')')) return raw;
-    return POS_LABEL_MAP[raw] || raw;
+    if (!raw) {
+      const first = userData && Array.isArray(userData.posOptions) && userData.posOptions[0];
+      return first ? first.label : 'n. (名詞)';
+    }
+    if (userData && Array.isArray(userData.posOptions)) {
+      const matched = userData.posOptions.find(opt => opt.value === raw || opt.label === raw);
+      if (matched) return matched.label;
+    }
+    const defMatched = DEFAULT_POS_OPTIONS.find(opt => opt.value === raw || opt.label === raw);
+    if (defMatched) return defMatched.label;
+    return raw;
+  }
+
+  function normalizeDistractorsArray(rawArr) {
+    if (!Array.isArray(rawArr)) return [];
+    const cleaned = [];
+    for (let i = 0; i < rawArr.length; i++) {
+      const s = String(rawArr[i] ?? '').trim();
+      if (!s) continue;
+      cleaned.push(s);
+      if (cleaned.length >= MAX_DISTRACTORS_PER_CARD) break;
+    }
+    return cleaned;
   }
 
   const IDB_DB_NAME = 'SereneVocabIDB_v1';
@@ -1018,6 +1183,9 @@
   let duplicateIndexMap = new Map();
   let currentListPage = 1;
   let currentSearchPage = 1;
+
+  let addDistractorsDraft = [];
+  let editDistractorsDraft = [];
 
   function isAnyDoubleQuote(ch) {
     return ch === '"' || ch === '“' || ch === '”' || ch === '„' || ch === '‟';
@@ -1158,6 +1326,7 @@
     return {
       userName: FIXED_USER,
       updatedAt: Date.now(),
+      posOptions: normalizePosOptionsList(DEFAULT_POS_OPTIONS),
       categories: [{ id: 'cat_default', name: '基礎單字' }],
       cards: [],
       dailyLog: createDefaultDailyLog()
@@ -1173,6 +1342,7 @@
       en: String(rawCard.en || ''),
       pos: String(rawCard.pos || 'n.'),
       zh: String(rawCard.zh || ''),
+      distractors: normalizeDistractorsArray(rawCard.distractors),
       fibIndex: typeof rawCard.fibIndex === 'number' ? rawCard.fibIndex : 0,
       shownCount: typeof rawCard.shownCount === 'number' ? rawCard.shownCount : 0,
       wrongCount: typeof rawCard.wrongCount === 'number' ? rawCard.wrongCount : 0,
@@ -1188,6 +1358,7 @@
 
   function normalizeFullDataShape(rawObj) {
     const todayStr = getLogicalDateStr();
+    const posOptions = normalizePosOptionsList(rawObj && rawObj.posOptions);
     const categories = Array.isArray(rawObj && rawObj.categories) && rawObj.categories.length > 0
       ? rawObj.categories.map((c, idx) => ({
           id: String(c.id || `cat_${idx}`),
@@ -1219,6 +1390,7 @@
     return {
       userName: FIXED_USER,
       updatedAt: typeof (rawObj && rawObj.updatedAt) === 'number' ? rawObj.updatedAt : Date.now(),
+      posOptions,
       categories,
       cards,
       dailyLog
@@ -1233,6 +1405,7 @@
       en: templateCard.en,
       pos: templateCard.pos,
       zh: templateCard.zh,
+      distractors: normalizeDistractorsArray(templateCard.distractors),
       fibIndex: 0,
       shownCount: 0,
       wrongCount: 0,
@@ -1296,6 +1469,7 @@
       key: 'main_state',
       userName: FIXED_USER,
       updatedAt: normalized.updatedAt,
+      posOptions: normalized.posOptions,
       dailyLog: normalized.dailyLog
     });
 
@@ -1338,6 +1512,7 @@
     return normalizeFullDataShape({
       userName: FIXED_USER,
       updatedAt: metaRec && typeof metaRec.updatedAt === 'number' ? metaRec.updatedAt : Date.now(),
+      posOptions: metaRec && metaRec.posOptions ? metaRec.posOptions : DEFAULT_POS_OPTIONS,
       categories,
       cards,
       dailyLog: metaRec && metaRec.dailyLog ? metaRec.dailyLog : createDefaultDailyLog()
@@ -1745,6 +1920,7 @@
         updatedAt: normalized.updatedAt,
         totalCards: normalized.cards.length,
         totalCategories: normalized.categories.length,
+        posOptions: normalized.posOptions,
         dailyLog: normalized.dailyLog
       }
     });
@@ -1801,6 +1977,7 @@
     return normalizeFullDataShape({
       userName: FIXED_USER,
       updatedAt: metaObj && typeof metaObj.updatedAt === 'number' ? metaObj.updatedAt : Date.now(),
+      posOptions: metaObj && metaObj.posOptions ? metaObj.posOptions : DEFAULT_POS_OPTIONS,
       categories,
       cards,
       dailyLog: metaObj && metaObj.dailyLog ? metaObj.dailyLog : createDefaultDailyLog()
@@ -1902,12 +2079,13 @@
       const payload = normalizeFullDataShape(userData);
       const exportObj = {
         app: 'SereneVocabKing',
-        schemaVersion: 2,
+        schemaVersion: 3,
         exportedAt: new Date().toISOString(),
         userName: FIXED_USER,
         updatedAt: payload.updatedAt,
         totalCategories: payload.categories.length,
         totalCards: payload.cards.length,
+        posOptions: payload.posOptions,
         categories: payload.categories,
         cards: payload.cards,
         dailyLog: payload.dailyLog
@@ -2139,6 +2317,227 @@
     if (tabName === 'stats') renderStatsChart();
   }
 
+  function populatePosSelects(preferredAddVal = null, preferredEditVal = null) {
+    const opts = normalizePosOptionsList(userData.posOptions);
+    userData.posOptions = opts;
+
+    const addSel = document.getElementById('word-pos');
+    const editSel = document.getElementById('edit-card-pos');
+    const prevAdd = preferredAddVal !== null ? preferredAddVal : (addSel ? addSel.value : '');
+    const prevEdit = preferredEditVal !== null ? preferredEditVal : (editSel ? editSel.value : '');
+
+    if (addSel) {
+      addSel.innerHTML = '';
+      opts.forEach(o => addSel.add(new Option(o.label, o.value)));
+      if (prevAdd && opts.some(o => o.value === prevAdd)) {
+        addSel.value = prevAdd;
+      } else if (prevAdd) {
+        addSel.add(new Option(formatPosWithLabel(prevAdd), prevAdd));
+        addSel.value = prevAdd;
+      }
+    }
+
+    if (editSel) {
+      editSel.innerHTML = '';
+      opts.forEach(o => editSel.add(new Option(o.label, o.value)));
+      if (prevEdit && opts.some(o => o.value === prevEdit)) {
+        editSel.value = prevEdit;
+      } else if (prevEdit) {
+        editSel.add(new Option(formatPosWithLabel(prevEdit), prevEdit));
+        editSel.value = prevEdit;
+      }
+    }
+  }
+
+  function togglePosManager(mode, forceState = null) {
+    const panelId = mode === 'edit' ? 'pos-manager-edit' : 'pos-manager-add';
+    const panel = document.getElementById(panelId);
+    if (!panel) return;
+    const isVisible = panel.style.display === 'block';
+    const nextShow = forceState !== null ? forceState : !isVisible;
+    panel.style.display = nextShow ? 'block' : 'none';
+    if (nextShow) {
+      renderPosManagerList(mode);
+    }
+  }
+
+  function renderPosManagerList(mode) {
+    const listId = mode === 'edit' ? 'pos-manager-list-edit' : 'pos-manager-list-add';
+    const container = document.getElementById(listId);
+    if (!container) return;
+
+    const opts = normalizePosOptionsList(userData.posOptions);
+    container.innerHTML = opts.map((opt, idx) => `
+      <div class="pos-manager-row">
+        <span style="font-weight:900; color:#00838F; min-width:26px;">#${idx + 1}</span>
+        <input type="text" id="pos-edit-input-${mode}-${idx}" value="${escapeHtml(opt.label)}" />
+        <button type="button" class="btn btn-xs btn-secondary" ${idx === 0 ? 'disabled' : ''} onclick="movePosOption('${mode}', ${idx}, -1)" title="上移">↑</button>
+        <button type="button" class="btn btn-xs btn-secondary" ${idx === opts.length - 1 ? 'disabled' : ''} onclick="movePosOption('${mode}', ${idx}, 1)" title="下移">↓</button>
+        <button type="button" class="btn btn-xs btn-green" onclick="updatePosOption('${mode}', ${idx})">儲存</button>
+        <button type="button" class="btn btn-xs btn-pink" ${opts.length <= 1 ? 'disabled' : ''} onclick="deletePosOption('${mode}', ${idx})">刪除</button>
+      </div>
+    `).join('');
+  }
+
+  async function addCustomPosOption(mode) {
+    const inputId = mode === 'edit' ? 'new-pos-input-edit' : 'new-pos-input-add';
+    const input = document.getElementById(inputId);
+    const raw = input ? input.value.trim() : '';
+    if (!raw) {
+      alert('請先輸入要新增的詞性名稱喔！');
+      input?.focus();
+      return;
+    }
+    if (userData.posOptions.some(o => o.value === raw || o.label === raw)) {
+      alert('這個詞性已經在選單中囉！');
+      return;
+    }
+
+    userData.posOptions.push({ value: raw, label: raw });
+    if (input) input.value = '';
+    await saveState();
+    populatePosSelects(mode === 'add' ? raw : null, mode === 'edit' ? raw : null);
+    renderPosManagerList('add');
+    renderPosManagerList('edit');
+  }
+
+  async function updatePosOption(mode, idx) {
+    const input = document.getElementById(`pos-edit-input-${mode}-${idx}`);
+    if (!input) return;
+    const newText = input.value.trim();
+    if (!newText) {
+      alert('詞性內容不能空白喔！');
+      return;
+    }
+    const target = userData.posOptions[idx];
+    if (!target) return;
+
+    const duplicate = userData.posOptions.some((o, i) => i !== idx && (o.value === newText || o.label === newText));
+    if (duplicate) {
+      alert('選單中已經有相同的詞性名稱囉！');
+      return;
+    }
+
+    const oldVal = target.value;
+    target.value = newText;
+    target.label = newText;
+
+    for (let i = 0; i < userData.cards.length; i++) {
+      if (userData.cards[i].pos === oldVal) {
+        userData.cards[i].pos = newText;
+      }
+    }
+
+    await saveState();
+    populatePosSelects(
+      document.getElementById('word-pos')?.value === oldVal ? newText : null,
+      document.getElementById('edit-card-pos')?.value === oldVal ? newText : null
+    );
+    renderPosManagerList('add');
+    renderPosManagerList('edit');
+    renderWordList();
+  }
+
+  async function movePosOption(mode, idx, delta) {
+    const targetIdx = idx + delta;
+    if (targetIdx < 0 || targetIdx >= userData.posOptions.length) return;
+    const temp = userData.posOptions[idx];
+    userData.posOptions[idx] = userData.posOptions[targetIdx];
+    userData.posOptions[targetIdx] = temp;
+
+    await saveState();
+    populatePosSelects();
+    renderPosManagerList('add');
+    renderPosManagerList('edit');
+  }
+
+  async function deletePosOption(mode, idx) {
+    if (userData.posOptions.length <= 1) {
+      alert('至少要保留 1 個詞性選項喔！');
+      return;
+    }
+    const target = userData.posOptions[idx];
+    if (!target) return;
+    if (!confirm(`確定要刪除詞性「${target.label}」嗎？`)) return;
+
+    userData.posOptions.splice(idx, 1);
+    await saveState();
+    populatePosSelects();
+    renderPosManagerList('add');
+    renderPosManagerList('edit');
+  }
+
+  function renderDistractorTags(mode) {
+    const list = mode === 'edit' ? editDistractorsDraft : addDistractorsDraft;
+    const wrap = document.getElementById(mode === 'edit' ? 'edit-distractor-tags' : 'add-distractor-tags');
+    const countEl = document.getElementById(mode === 'edit' ? 'edit-distractor-count' : 'add-distractor-count');
+    const inputEl = document.getElementById(mode === 'edit' ? 'edit-distractor-input' : 'add-distractor-input');
+    const btnEl = document.getElementById(mode === 'edit' ? 'edit-distractor-btn' : 'add-distractor-btn');
+
+    if (countEl) {
+      countEl.textContent = `目前已新增：${list.length} / ${MAX_DISTRACTORS_PER_CARD} 個`;
+    }
+    const isFull = list.length >= MAX_DISTRACTORS_PER_CARD;
+    if (inputEl) {
+      inputEl.disabled = isFull;
+      inputEl.placeholder = isFull
+        ? `已達上限 ${MAX_DISTRACTORS_PER_CARD} 個混淆詞`
+        : '輸入混淆詞後按 Enter 或點加入，可連續新增...';
+    }
+    if (btnEl) {
+      btnEl.disabled = isFull;
+    }
+
+    if (!wrap) return;
+    if (!list.length) {
+      wrap.innerHTML = `<span style="font-size:0.86rem; color:#8E24AA; opacity:0.8;">尚未加入任何混淆詞（可不填，或最多加入 10 個）</span>`;
+      return;
+    }
+
+    wrap.innerHTML = list.map((word, idx) => `
+      <span class="distractor-tag">
+        <span>${escapeHtml(word)}</span>
+        <button type="button" class="distractor-tag-del" title="刪除此混淆詞" onclick="removeDistractorTag('${mode}', ${idx})">✕</button>
+      </span>
+    `).join('');
+  }
+
+  function addDistractorTag(mode) {
+    const list = mode === 'edit' ? editDistractorsDraft : addDistractorsDraft;
+    const inputEl = document.getElementById(mode === 'edit' ? 'edit-distractor-input' : 'add-distractor-input');
+    if (!inputEl) return;
+
+    if (list.length >= MAX_DISTRACTORS_PER_CARD) {
+      alert(`每張字卡最多只能新增 ${MAX_DISTRACTORS_PER_CARD} 個混淆詞喔！`);
+      return;
+    }
+
+    const val = inputEl.value.trim();
+    if (!val) {
+      inputEl.focus();
+      return;
+    }
+
+    if (list.some(item => item.toLowerCase() === val.toLowerCase())) {
+      alert(`混淆詞「${val}」已經加入過囉！`);
+      inputEl.value = '';
+      inputEl.focus();
+      return;
+    }
+
+    list.push(val);
+    inputEl.value = '';
+    renderDistractorTags(mode);
+    inputEl.focus();
+  }
+
+  function removeDistractorTag(mode, idx) {
+    const list = mode === 'edit' ? editDistractorsDraft : addDistractorsDraft;
+    if (idx < 0 || idx >= list.length) return;
+    list.splice(idx, 1);
+    renderDistractorTags(mode);
+  }
+
   function populateCategorySelects() {
     const wordCat = document.getElementById('word-category');
     const manageCat = document.getElementById('manage-cat-select');
@@ -2222,7 +2621,7 @@
       return;
     }
 
-    if (!confirm(`確定要「全部重置」分類「${targetCat.name}」內的 ${targetCards.length} 張單字卡嗎？\n將記錄所有字卡的英文、中文、詞性，刪除後重新加回成為新字卡。`)) {
+    if (!confirm(`確定要「全部重置」分類「${targetCat.name}」內的 ${targetCards.length} 張單字卡嗎？\n將記錄所有字卡的英文、中文、詞性與混淆詞，刪除後重新加回成為新字卡。`)) {
       return;
     }
     if (!verifyPasscode('🔄 全部重置確認')) return;
@@ -2235,7 +2634,8 @@
       type: c.type,
       en: c.en,
       pos: c.pos,
-      zh: c.zh
+      zh: c.zh,
+      distractors: normalizeDistractorsArray(c.distractors)
     }));
 
     const oldIdSet = new Set(targetCards.map(c => c.id));
@@ -2320,10 +2720,16 @@
       renderWordList();
     }
 
+    populatePosSelects(null, card.pos || 'n.');
     document.getElementById('edit-card-id').value = card.id;
     document.getElementById('edit-card-en').value = card.en;
     document.getElementById('edit-card-pos').value = card.pos || 'n.';
     document.getElementById('edit-card-zh').value = card.zh;
+
+    editDistractorsDraft = normalizeDistractorsArray(card.distractors);
+    document.getElementById('edit-distractor-input').value = '';
+    renderDistractorTags('edit');
+    togglePosManager('edit', false);
 
     const panel = document.getElementById('edit-card-panel');
     panel.style.display = 'block';
@@ -2332,6 +2738,8 @@
 
   function closeEditCardPanel() {
     document.getElementById('edit-card-id').value = '';
+    editDistractorsDraft = [];
+    togglePosManager('edit', false);
     document.getElementById('edit-card-panel').style.display = 'none';
   }
 
@@ -2352,6 +2760,7 @@
     card.en = newEn;
     card.pos = newPos;
     card.zh = newZh;
+    card.distractors = normalizeDistractorsArray(editDistractorsDraft);
     card.updatedAt = Date.now();
 
     if (activeQuestionSnapshot && activeQuestionSnapshot.id === card.id) {
@@ -2371,7 +2780,7 @@
     const card = userData.cards.find(c => c.id === cardId);
     if (!card) return;
 
-    if (!confirm(`確定要「重置」單字卡「${parseQuotedHintString(card.en).plainText}」嗎？\n將會刪除這張字卡並重新建立一張相同英文、中文與詞性的新字卡。`)) {
+    if (!confirm(`確定要「重置」單字卡「${parseQuotedHintString(card.en).plainText}」嗎？\n將會刪除這張字卡並重新建立一張相同英文、中文、詞性與混淆詞的新字卡。`)) {
       return;
     }
     if (!verifyPasscode('🔄 重置單字卡確認')) return;
@@ -2485,6 +2894,8 @@
       return;
     }
 
+    const savedDistractors = normalizeDistractorsArray(addDistractorsDraft);
+
     syncDailyRollover();
     const today = getLogicalDateStr();
     typesToCreate.forEach((t, idx) => {
@@ -2495,6 +2906,7 @@
         en,
         pos,
         zh,
+        distractors: [...savedDistractors],
         fibIndex: 0,
         shownCount: 0,
         wrongCount: 0,
@@ -2511,6 +2923,9 @@
     await saveState();
     document.getElementById('word-en').value = '';
     document.getElementById('word-zh').value = '';
+    document.getElementById('add-distractor-input').value = '';
+    addDistractorsDraft = [];
+    renderDistractorTags('add');
     document.getElementById('dup-word-alert').style.display = 'none';
     setPreviewHint('');
     refreshAllUI();
@@ -2576,12 +2991,13 @@
       const catName = userData.categories.find(cat => cat.id === c.categoryId)?.name || '未分類';
       const stats = normalizeCardStats(c);
       const typeTag = c.type === '2' ? '🎧 型態二' : '📝 型態一';
+      const distCount = Array.isArray(c.distractors) ? c.distractors.length : 0;
       return `
         <div class="word-list-item ${c.type === '2' ? 'type2' : ''}">
           <div>
             <strong>${escapeHtml(parseQuotedHintString(c.en).plainText)}</strong> (${escapeHtml(formatPosWithLabel(c.pos))}) — ${escapeHtml(parseQuotedHintString(c.zh).plainText)}
             <div style="font-size:0.84rem; color:var(--text-light); margin-top:2px;">
-              📁 ${escapeHtml(catName)} ｜ ${typeTag} ｜ 出現 ${stats.shownCount} 次 / 錯 ${stats.wrongCount} 次
+              📁 ${escapeHtml(catName)} ｜ ${typeTag} ｜ 🎯 混淆詞 ${distCount} 個 ｜ 出現 ${stats.shownCount} 次 / 錯 ${stats.wrongCount} 次
             </div>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -2691,6 +3107,8 @@
       const plainEn = parseQuotedHintString(c.en).plainText;
       const plainZh = parseQuotedHintString(c.zh).plainText;
       const posDisplay = formatPosWithLabel(c.pos);
+      const distList = Array.isArray(c.distractors) ? c.distractors : [];
+      const distInfoText = distList.length > 0 ? ` ｜ 🎯 混淆詞 ${distList.length} 個` : '';
 
       const leftDiv = document.createElement('div');
       const titleDiv = document.createElement('div');
@@ -2710,7 +3128,7 @@
       const failedTodayNote = isCardInTodayFailed(c.id) ? ' ｜ 🔥 今日未完成（重複練習中，明日 06:00 重置）' : '';
       const metaDiv = document.createElement('div');
       metaDiv.style.cssText = 'font-size:0.85rem; color:var(--text-light); margin-top:4px;';
-      metaDiv.innerHTML = `${c.type === '1' ? '📝 型態一(中文拼英文)' : '🎧 型態二(聽音寫英中)'} ｜ <span class="fib-pill">費氏階段 #${c.fibIndex} (間隔 ${FIB_SEQUENCE[c.fibIndex] ?? 377} 天)</span> ｜ 出現 ${stats.shownCount} 次 / 錯 ${stats.wrongCount} 次 (${stats.wrongRate}%) ｜ 下次複習：${c.dueDate}${failedTodayNote}`;
+      metaDiv.innerHTML = `${c.type === '1' ? '📝 型態一(中文拼英文)' : '🎧 型態二(聽音寫英中)'} ｜ <span class="fib-pill">費氏階段 #${c.fibIndex} (間隔 ${FIB_SEQUENCE[c.fibIndex] ?? 377} 天)</span>${distInfoText} ｜ 出現 ${stats.shownCount} 次 / 錯 ${stats.wrongCount} 次 (${stats.wrongRate}%) ｜ 下次複習：${c.dueDate}${failedTodayNote}`;
 
       leftDiv.appendChild(titleDiv);
       leftDiv.appendChild(metaDiv);
@@ -2839,10 +3257,12 @@
     const catName = userData.categories.find(c => c.id === card.categoryId)?.name || '未分類';
     const posDisplay = formatPosWithLabel(card.pos);
     const inFailedToday = isCardInTodayFailed(card.id);
+    const fibIntervalDays = FIB_SEQUENCE[card.fibIndex] ?? 377;
 
     const headerMetaHtml = `
       <div class="card-meta-bar">
-        <span class="card-tag">📁 ${escapeHtml(catName)} ｜ 費氏階段 #${card.fibIndex}</span>
+        <span class="card-tag">📁 ${escapeHtml(catName)}</span>
+        <span class="fib-pill">費氏階段 #${card.fibIndex} (間隔 ${fibIntervalDays} 天)</span>
         <span class="diff-badge ${stats.badgeClass}">${escapeHtml(stats.badgeText)}</span>
       </div>
       <div class="card-stats-strip">
@@ -3300,7 +3720,9 @@
   }
 
   function refreshAllUI() {
+    populatePosSelects();
     populateCategorySelects();
+    renderDistractorTags('add');
     updateTopCounters();
     updatePrevQuestionButton();
     renderReviewCard(false);
@@ -3310,6 +3732,13 @@
   Object.assign(window, {
     switchTab,
     previewSpeech,
+    togglePosManager,
+    addCustomPosOption,
+    updatePosOption,
+    movePosOption,
+    deletePosOption,
+    addDistractorTag,
+    removeDistractorTag,
     checkDuplicateWordLive,
     addWordCard,
     scheduleGlobalSearch,
