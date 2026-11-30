@@ -242,13 +242,27 @@
     }
 
     .card-tag {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
       background: var(--accent-purple);
       color: white;
       padding: 6px 14px;
       border-radius: 20px;
       font-size: 0.9rem;
       font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .review-fib-badge {
+      display: inline-flex;
+      align-items: center;
+      background: var(--accent-yellow);
+      color: #4E342E;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      line-height: 1.2;
     }
 
     .diff-badge {
@@ -259,6 +273,7 @@
       border-radius: 20px;
       font-size: 0.88rem;
       font-weight: 700;
+      line-height: 1.2;
       border: 2px solid transparent;
     }
 
@@ -1754,7 +1769,7 @@
         if (settled) return;
         settled = true;
         if (isPreview) {
-          if (statusMsg) showTemporaryHint(statusMsg, 3000);
+          if (statusMsg) showTemporaryHint(statusMsg, 3500);
           else showTemporaryHint('', 0);
         } else {
           setReviewAudioStatus(statusMsg || '（點擊喇叭可以再聽一次喔）');
@@ -3262,7 +3277,7 @@
     const headerMetaHtml = `
       <div class="card-meta-bar">
         <span class="card-tag">📁 ${escapeHtml(catName)}</span>
-        <span class="fib-pill">費氏階段 #${card.fibIndex} (間隔 ${fibIntervalDays} 天)</span>
+        <span class="review-fib-badge">費氏階段 #${card.fibIndex} (間隔 ${fibIntervalDays} 天)</span>
         <span class="diff-badge ${stats.badgeClass}">${escapeHtml(stats.badgeText)}</span>
       </div>
       <div class="card-stats-strip">
