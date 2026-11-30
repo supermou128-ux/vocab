@@ -94,10 +94,10 @@
 
     #app-screen {
       display: block;
-      max-width: 960px;
+      max-width: 980px;
       margin: 0 auto;
       padding: 16px;
-      padding-bottom: 70px;
+      padding-bottom: 80px;
     }
 
     .top-bar {
@@ -133,6 +133,20 @@
       background: #E0F7FA;
       color: #006064;
       font-weight: 700;
+    }
+
+    .coin-pill-btn {
+      font-size: 0.92rem;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #FFF8E1;
+      border: 2px solid #FFB300;
+      color: #6D4C41;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
 
     .status-badges {
@@ -177,7 +191,7 @@
 
     .nav-tabs {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(6, 1fr);
       gap: 8px;
       margin-bottom: 20px;
     }
@@ -186,10 +200,10 @@
       background: rgba(255, 255, 255, 0.85);
       border: 3px solid transparent;
       border-radius: var(--radius-md);
-      padding: 12px 6px;
+      padding: 11px 6px;
       text-align: center;
       font-weight: 700;
-      font-size: 1rem;
+      font-size: 0.96rem;
       color: var(--text-main);
       cursor: pointer;
       transition: 0.2s;
@@ -228,7 +242,7 @@
       border-radius: var(--radius-lg);
       padding: 26px 20px;
       text-align: center;
-      max-width: 620px;
+      max-width: 660px;
       margin: 0 auto;
     }
 
@@ -241,30 +255,8 @@
       margin-bottom: 10px;
     }
 
-    .card-tag {
-      display: inline-flex;
-      align-items: center;
-      background: var(--accent-purple);
-      color: white;
-      padding: 6px 14px;
-      border-radius: 20px;
-      font-size: 0.9rem;
-      font-weight: 700;
-      line-height: 1.2;
-    }
-
-    .review-fib-badge {
-      display: inline-flex;
-      align-items: center;
-      background: var(--accent-yellow);
-      color: #4E342E;
-      padding: 6px 14px;
-      border-radius: 20px;
-      font-size: 0.9rem;
-      font-weight: 700;
-      line-height: 1.2;
-    }
-
+    .card-tag,
+    .review-fib-badge,
     .diff-badge {
       display: inline-flex;
       align-items: center;
@@ -274,6 +266,19 @@
       font-size: 0.88rem;
       font-weight: 700;
       line-height: 1.2;
+    }
+
+    .card-tag {
+      background: var(--accent-purple);
+      color: white;
+    }
+
+    .review-fib-badge {
+      background: var(--accent-yellow);
+      color: #4E342E;
+    }
+
+    .diff-badge {
       border: 2px solid transparent;
     }
 
@@ -613,7 +618,7 @@
       align-items: start;
     }
 
-    @media (max-width: 720px) {
+    @media (max-width: 780px) {
       .grid-2 { grid-template-columns: 1fr; }
       .nav-tabs { grid-template-columns: repeat(2, 1fr); }
     }
@@ -823,6 +828,168 @@
       margin-top: 14px;
       flex-wrap: wrap;
     }
+
+    /* 🪙 硬幣挑戰、規則、持有與兌換樣式 */
+    .coin-hero-banner {
+      background: linear-gradient(135deg, #FFFDE7 0%, #FFE082 100%);
+      border: 3px solid #FFB300;
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .coin-limit-alert {
+      background: #FFEBEE;
+      border: 3px solid #EF5350;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      color: #B71C1C;
+      font-weight: 800;
+    }
+
+    .next-stage-spotlight {
+      background: linear-gradient(135deg, #E0F7FA 0%, #E8F5E9 100%);
+      border: 3px solid #26A69A;
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .spotlight-icon {
+      font-size: 2.6rem;
+      background: #FFFFFF;
+      border: 3px solid #4DB6AC;
+      border-radius: 50%;
+      width: 64px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .rule-progress-card {
+      background: #FAFAFA;
+      border: 2px solid #CFD8DC;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .rule-progress-card.done {
+      background: #E8F5E9;
+      border-color: #66BB6A;
+    }
+
+    .rule-progress-card.next-target {
+      background: #FFFDE7;
+      border: 3px solid #FFA000;
+      box-shadow: 0 4px 12px rgba(255, 160, 0, 0.2);
+    }
+
+    .rule-editor-box {
+      background: #E1F5FE;
+      border: 3px solid #29B6F6;
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+
+    .coin-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .coin-item-card {
+      background: linear-gradient(180deg, #FFFDE7 0%, #FFF8E1 100%);
+      border: 2px solid #FFD54F;
+      border-radius: var(--radius-md);
+      padding: 14px 12px;
+      text-align: center;
+      box-shadow: 0 4px 10px rgba(255, 193, 7, 0.14);
+    }
+
+    .coin-artwork {
+      font-size: 2.3rem;
+      line-height: 1.2;
+      margin-bottom: 6px;
+    }
+
+    .coin-date-text {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #6D4C41;
+    }
+
+    .coin-reason-text {
+      font-size: 0.84rem;
+      color: #546E7A;
+      margin-top: 4px;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .redeem-box {
+      background: #FCE4EC;
+      border: 3px solid #EC407A;
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      margin-top: 20px;
+    }
+
+    .redeem-log-item {
+      background: #FFFFFF;
+      border: 2px solid #F48FB1;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .celebration-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(38, 50, 56, 0.65);
+      z-index: 10000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .celebration-modal-card {
+      background: linear-gradient(180deg, #FFFDE7 0%, #FFFFFF 100%);
+      border: 5px solid #FFB300;
+      border-radius: 28px;
+      max-width: 480px;
+      width: 100%;
+      padding: 26px 22px;
+      text-align: center;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
+      animation: popIn 0.25s ease;
+    }
   </style>
 </head>
 <body>
@@ -831,6 +998,9 @@
     <div class="top-bar">
       <div class="user-info">
         <span>🎈 學習者：Serene</span>
+        <button type="button" class="coin-pill-btn" onclick="switchTab('coins')">
+          🪙 硬幣：<span id="top-coin-count">0</span> / 100
+        </button>
         <span id="sync-status-badge" class="sync-pill">💾 IndexedDB + Firebase</span>
       </div>
       <div class="status-badges">
@@ -843,6 +1013,7 @@
 
     <div class="nav-tabs">
       <div class="nav-tab active" onclick="switchTab('review')">🎯 開始複習</div>
+      <div class="nav-tab" onclick="switchTab('coins')">🪙 硬幣挑戰</div>
       <div class="nav-tab" onclick="switchTab('add-word')">➕ 新增單字</div>
       <div class="nav-tab" onclick="switchTab('categories')">📁 分類與字庫</div>
       <div class="nav-tab" onclick="switchTab('stats')">📊 學習統計</div>
@@ -860,6 +1031,100 @@
         </div>
       </div>
       <div id="review-container"></div>
+    </div>
+
+    <!-- 🪙 硬幣挑戰、規則設定、持有紀錄與兌換分頁 -->
+    <div id="tab-coins" class="tab-panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+        <h2 style="margin:0; color:#F57F17;">🪙 Serene 每日硬幣挑戰與兌換中心</h2>
+        <button type="button" class="btn btn-sm btn-secondary" onclick="toggleCoinRuleEditor()">⚙️ 手動設定/變更硬幣規則</button>
+      </div>
+
+      <div id="coin-limit-banner" class="coin-limit-alert" style="display:none;"></div>
+
+      <div class="coin-hero-banner">
+        <div>
+          <div style="font-size:1.25rem; font-weight:900; color:#5D4037;">
+            🪙 目前持有硬幣：<span id="coin-owned-count">0</span> / 100 枚
+          </div>
+          <div style="font-size:0.9rem; color:#6D4C41; margin-top:4px;">
+            今日已複習數：<strong id="coin-reviewed-today">0</strong> 題 ｜ 當下答對率：<strong id="coin-live-acc">0%</strong> ｜ 今日規則已領取：<strong id="coin-claimed-today">0</strong> 枚
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-pink" onclick="scrollToRedeemSection()">🎁 我要兌換硬幣</button>
+        </div>
+      </div>
+
+      <div id="coin-next-spotlight" class="next-stage-spotlight"></div>
+
+      <div id="coin-rule-editor" class="rule-editor-box" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+          <strong style="color:#01579B; font-size:1.1rem;">⚙️ 設計 / 變更硬幣規則（每條規則硬幣數必須不同，系統自動依最少排至最多）</strong>
+          <button type="button" class="btn btn-xs btn-danger" onclick="toggleCoinRuleEditor(false)">✖ 關閉設定</button>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label>複習數目設定</label>
+            <select id="rule-review-mode" onchange="onRuleReviewModeChange()">
+              <option value="ALL_REMAINING">所有剩餘題目（今日剩餘題數需為 0）</option>
+              <option value="FIXED">固定題數（從剩餘題目中回答達指定題數）</option>
+            </select>
+          </div>
+          <div class="form-group" id="rule-fixed-count-group" style="display:none;">
+            <label>固定複習數目（題）</label>
+            <input type="number" id="rule-fixed-count" min="1" max="5000" value="10" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label>當下答對率門檻（0 ~ 100 %）</label>
+            <input type="number" id="rule-accuracy-pct" min="0" max="100" value="80" />
+          </div>
+          <div class="form-group">
+            <label>可獲得硬幣數（每條規則必須唯一不同）</label>
+            <input type="number" id="rule-coin-reward" min="1" max="100" value="1" />
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+          <button id="rule-save-btn" type="button" class="btn btn-sm btn-green" onclick="saveCoinRuleForm()">➕ 新增規則</button>
+          <button type="button" class="btn btn-sm btn-secondary" onclick="cancelEditCoinRule()">清除表單</button>
+        </div>
+
+        <div id="coin-rule-manage-list"></div>
+      </div>
+
+      <h3 style="margin:14px 0 8px; color:#37474F;">📋 今日所有硬幣條件進度</h3>
+      <div id="coin-today-rules-list"></div>
+
+      <h3 style="margin:22px 0 8px; color:#5D4037;">🏅 已獲得的硬幣（共 <span id="coin-history-count">0</span> 筆紀錄）</h3>
+      <div id="coin-earned-list" class="coin-grid"></div>
+
+      <div id="coin-redeem-section" class="redeem-box">
+        <h3 style="margin-top:0; color:#AD1457;">🎁 兌換硬幣與兌換紀錄</h3>
+        <p style="margin-top:0; font-size:0.92rem; color:#6A1B9A;">
+          輸入欲兌換的硬幣個數與兌換物品，按下確定並輸入密碼（<code>0000</code>）後，將從<strong>最早獲得的硬幣</strong>開始刪除對應個數。
+        </p>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label>兌換硬幣個數</label>
+            <input type="number" id="redeem-coin-qty" min="1" max="100" placeholder="例如：3" />
+          </div>
+          <div class="form-group">
+            <label>兌換物品</label>
+            <input type="text" id="redeem-item-name" placeholder="例如：看卡通 30 分鐘、買小點心..." onkeypress="if(event.key==='Enter') executeCoinRedemption()" />
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-pink" onclick="executeCoinRedemption()">🎁 確定兌換（需輸入密碼）</button>
+
+        <h4 style="margin:18px 0 6px; color:#880E4F;">📜 兌換紀錄（可按「復原」將該筆硬幣還原回去）</h4>
+        <div id="coin-redemption-history"></div>
+      </div>
     </div>
 
     <div id="tab-add-word" class="tab-panel">
@@ -1052,7 +1317,7 @@
       <div class="sync-box">
         <p style="margin-top:0; line-height:1.6;">
           本機完全運行於 <strong>IndexedDB</strong> 並搭配雲端 <strong>Firebase Firestore</strong>（專案：<code>serenevocab-50335</code>），單一分類最多 <strong>2,000 張字卡</strong>、所有分類合計最高 <strong>100,000 張字卡</strong>：<br>
-          • <strong>手動上傳 / 下載</strong>：皆為手動操作；<strong>下載時一律全部覆蓋本機</strong>（含字卡、字卡狀態與答題狀態）。<br>
+          • <strong>手動上傳 / 下載</strong>：皆為手動操作；<strong>下載時一律全部覆蓋本機</strong>（含字卡、字卡狀態、硬幣與答題狀態）。<br>
           • <strong>手動匯出 / 匯入</strong>：匯出完整備份檔；<strong>匯入時一律全部覆蓋本機</strong>。
         </p>
 
@@ -1072,6 +1337,19 @@
     </div>
   </div>
 
+  <!-- 🎉 達成硬幣門檻慶祝彈跳視窗 -->
+  <div id="coin-celebration-modal" class="celebration-modal-backdrop" style="display:none;">
+    <div class="celebration-modal-card">
+      <div style="font-size:4rem; line-height:1.1;">🎊🪙🥳🌟</div>
+      <h2 style="margin:10px 0 6px; color:#E65100; font-size:1.75rem;">恭喜達成每日硬幣挑戰！</h2>
+      <div id="coin-modal-award-amount" style="font-size:1.5rem; font-weight:900; color:#2E7D32; margin:8px 0;"></div>
+      <div id="coin-modal-reason" style="background:#FFF8E1; border:2px solid #FFD54F; border-radius:14px; padding:12px 14px; font-size:0.98rem; font-weight:700; color:#5D4037; margin:10px 0 18px;"></div>
+      <button type="button" class="btn btn-yellow" style="width:100%; font-size:1.15rem;" onclick="closeCoinCelebrationAndGoToCoinsTab()">
+        🪙 查看徽章
+      </button>
+    </div>
+  </div>
+
 <script type="module">
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
   import {
@@ -1087,6 +1365,7 @@
   const MAX_CARDS_PER_CATEGORY = 2000;
   const MAX_TOTAL_CARDS = 100000;
   const MAX_DISTRACTORS_PER_CARD = 10;
+  const MAX_COINS_CAPACITY = 100;
   const PASSCODE_VALUE = '0000';
 
   const DEFAULT_POS_OPTIONS = [
@@ -1099,6 +1378,63 @@
     { value: 'auxiliary verb(助動詞)', label: 'auxiliary verb(助動詞)' },
     { value: 'na', label: 'na (其他/片語)' }
   ];
+
+  const DEFAULT_COIN_RULES = [
+    { id: 'rule_1', reviewMode: 'FIXED', fixedCount: 5, accuracyPct: 60, coins: 1 },
+    { id: 'rule_2', reviewMode: 'FIXED', fixedCount: 15, accuracyPct: 75, coins: 2 },
+    { id: 'rule_3', reviewMode: 'ALL_REMAINING', fixedCount: 10, accuracyPct: 80, coins: 3 }
+  ];
+
+  function normalizeCoinRulesList(rawRules) {
+    if (!Array.isArray(rawRules) || rawRules.length === 0) {
+      return DEFAULT_COIN_RULES.map(r => ({ ...r })).sort((a, b) => a.coins - b.coins);
+    }
+    const usedCoins = new Set();
+    const list = [];
+    for (let i = 0; i < rawRules.length; i++) {
+      const r = rawRules[i] || {};
+      const coinsVal = Math.max(1, Math.min(MAX_COINS_CAPACITY, Math.round(Number(r.coins) || 1)));
+      if (usedCoins.has(coinsVal)) continue;
+      usedCoins.add(coinsVal);
+      const reviewMode = r.reviewMode === 'ALL_REMAINING' ? 'ALL_REMAINING' : 'FIXED';
+      const fixedCount = Math.max(1, Math.min(10000, Math.round(Number(r.fixedCount) || 10)));
+      const accuracyPct = Math.max(0, Math.min(100, Math.round(Number(r.accuracyPct) || 0)));
+      list.push({
+        id: String(r.id || `rule_${coinsVal}_${i}`),
+        reviewMode,
+        fixedCount,
+        accuracyPct,
+        coins: coinsVal
+      });
+    }
+    return list.sort((a, b) => a.coins - b.coins);
+  }
+
+  function normalizeCoinItem(rawItem, fallbackDate) {
+    const item = rawItem || {};
+    return {
+      id: String(item.id || ('coin_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7))),
+      earnedDate: String(item.earnedDate || fallbackDate || getLogicalDateStr()),
+      earnedAt: String(item.earnedAt || new Date().toLocaleString('zh-TW', { hour12: false })),
+      reason: String(item.reason || '完成每日複習挑戰'),
+      ruleCoins: typeof item.ruleCoins === 'number' ? item.ruleCoins : 1
+    };
+  }
+
+  function normalizeRedemptionRecord(rawRec) {
+    const rec = rawRec || {};
+    const removedCoins = Array.isArray(rec.removedCoins)
+      ? rec.removedCoins.map(c => normalizeCoinItem(c))
+      : [];
+    const qty = Math.max(removedCoins.length, Math.round(Number(rec.qty) || 0));
+    return {
+      id: String(rec.id || ('red_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6))),
+      redeemedAt: String(rec.redeemedAt || new Date().toLocaleString('zh-TW', { hour12: false })),
+      qty,
+      itemName: String(rec.itemName || '未命名物品'),
+      removedCoins
+    };
+  }
 
   function normalizePosOptionsList(rawList) {
     if (!Array.isArray(rawList) || rawList.length === 0) {
@@ -1201,6 +1537,8 @@
 
   let addDistractorsDraft = [];
   let editDistractorsDraft = [];
+  let editingRuleId = null;
+  let pendingCoinsAfterSpaceRedeem = null;
 
   function isAnyDoubleQuote(ch) {
     return ch === '"' || ch === '“' || ch === '”' || ch === '„' || ch === '‟';
@@ -1333,7 +1671,9 @@
       completedIds: [],
       failedTodayIds: [],
       totalAttempts: 0,
-      correctAttempts: 0
+      correctAttempts: 0,
+      claimedRuleCoinsToday: 0,
+      completedRuleIdsToday: []
     };
   }
 
@@ -1342,6 +1682,9 @@
       userName: FIXED_USER,
       updatedAt: Date.now(),
       posOptions: normalizePosOptionsList(DEFAULT_POS_OPTIONS),
+      coinRules: normalizeCoinRulesList(DEFAULT_COIN_RULES),
+      coins: [],
+      redemptions: [],
       categories: [{ id: 'cat_default', name: '基礎單字' }],
       cards: [],
       dailyLog: createDefaultDailyLog()
@@ -1374,6 +1717,14 @@
   function normalizeFullDataShape(rawObj) {
     const todayStr = getLogicalDateStr();
     const posOptions = normalizePosOptionsList(rawObj && rawObj.posOptions);
+    const coinRules = normalizeCoinRulesList(rawObj && rawObj.coinRules);
+    const coins = Array.isArray(rawObj && rawObj.coins)
+      ? rawObj.coins.map(c => normalizeCoinItem(c, todayStr))
+      : [];
+    const redemptions = Array.isArray(rawObj && rawObj.redemptions)
+      ? rawObj.redemptions.map(r => normalizeRedemptionRecord(r))
+      : [];
+
     const categories = Array.isArray(rawObj && rawObj.categories) && rawObj.categories.length > 0
       ? rawObj.categories.map((c, idx) => ({
           id: String(c.id || `cat_${idx}`),
@@ -1399,13 +1750,18 @@
       completedIds: Array.isArray(rawLog.completedIds) ? rawLog.completedIds.map(String) : [],
       failedTodayIds: Array.isArray(rawLog.failedTodayIds) ? rawLog.failedTodayIds.map(String) : [],
       totalAttempts: typeof rawLog.totalAttempts === 'number' ? rawLog.totalAttempts : 0,
-      correctAttempts: typeof rawLog.correctAttempts === 'number' ? rawLog.correctAttempts : 0
+      correctAttempts: typeof rawLog.correctAttempts === 'number' ? rawLog.correctAttempts : 0,
+      claimedRuleCoinsToday: typeof rawLog.claimedRuleCoinsToday === 'number' ? rawLog.claimedRuleCoinsToday : 0,
+      completedRuleIdsToday: Array.isArray(rawLog.completedRuleIdsToday) ? rawLog.completedRuleIdsToday.map(String) : []
     };
 
     return {
       userName: FIXED_USER,
       updatedAt: typeof (rawObj && rawObj.updatedAt) === 'number' ? rawObj.updatedAt : Date.now(),
       posOptions,
+      coinRules,
+      coins,
+      redemptions,
       categories,
       cards,
       dailyLog
@@ -1485,6 +1841,9 @@
       userName: FIXED_USER,
       updatedAt: normalized.updatedAt,
       posOptions: normalized.posOptions,
+      coinRules: normalized.coinRules,
+      coins: normalized.coins,
+      redemptions: normalized.redemptions,
       dailyLog: normalized.dailyLog
     });
 
@@ -1528,6 +1887,9 @@
       userName: FIXED_USER,
       updatedAt: metaRec && typeof metaRec.updatedAt === 'number' ? metaRec.updatedAt : Date.now(),
       posOptions: metaRec && metaRec.posOptions ? metaRec.posOptions : DEFAULT_POS_OPTIONS,
+      coinRules: metaRec && metaRec.coinRules ? metaRec.coinRules : DEFAULT_COIN_RULES,
+      coins: metaRec && metaRec.coins ? metaRec.coins : [],
+      redemptions: metaRec && metaRec.redemptions ? metaRec.redemptions : [],
       categories,
       cards,
       dailyLog: metaRec && metaRec.dailyLog ? metaRec.dailyLog : createDefaultDailyLog()
@@ -1936,6 +2298,9 @@
         totalCards: normalized.cards.length,
         totalCategories: normalized.categories.length,
         posOptions: normalized.posOptions,
+        coinRules: normalized.coinRules,
+        coins: normalized.coins,
+        redemptions: normalized.redemptions,
         dailyLog: normalized.dailyLog
       }
     });
@@ -1993,6 +2358,9 @@
       userName: FIXED_USER,
       updatedAt: metaObj && typeof metaObj.updatedAt === 'number' ? metaObj.updatedAt : Date.now(),
       posOptions: metaObj && metaObj.posOptions ? metaObj.posOptions : DEFAULT_POS_OPTIONS,
+      coinRules: metaObj && metaObj.coinRules ? metaObj.coinRules : DEFAULT_COIN_RULES,
+      coins: metaObj && metaObj.coins ? metaObj.coins : [],
+      redemptions: metaObj && metaObj.redemptions ? metaObj.redemptions : [],
       categories,
       cards,
       dailyLog: metaObj && metaObj.dailyLog ? metaObj.dailyLog : createDefaultDailyLog()
@@ -2036,7 +2404,7 @@
 
       updateSyncBadge('☁️ 已上傳 Firebase');
       if (showNotice && msgEl) {
-        msgEl.textContent = `✅ 手動上傳成功！已將 ${userData.categories.length} 個分類與 ${userData.cards.length} 張字卡同步至 Firebase Firestore。`;
+        msgEl.textContent = `✅ 手動上傳成功！已將 ${userData.categories.length} 個分類、${userData.cards.length} 張字卡與硬幣資料同步至 Firebase Firestore。`;
       }
     } catch (e) {
       updateSyncBadge('⚠️ 上傳失敗');
@@ -2051,7 +2419,7 @@
 
   async function pullFromCloud(showNotice = false) {
     if (isSyncing) return;
-    if (showNotice && !confirm('⬇️ 確定要從 Firebase 下載嗎？\n無論本機是否作答過，字卡、字卡狀態與答題狀態一律全部覆蓋本機。')) {
+    if (showNotice && !confirm('⬇️ 確定要從 Firebase 下載嗎？\n無論本機是否作答過，字卡、字卡狀態、硬幣與答題狀態一律全部覆蓋本機。')) {
       return;
     }
 
@@ -2076,7 +2444,7 @@
 
       await applyFullOverrideToLocal(remoteData, '☁️ 已全量覆蓋本機');
       if (showNotice && msgEl) {
-        msgEl.textContent = `✅ 手動下載完成！已將雲端 ${userData.categories.length} 個分類、${userData.cards.length} 張字卡與答題狀態全部覆蓋本機。`;
+        msgEl.textContent = `✅ 手動下載完成！已將雲端 ${userData.categories.length} 個分類、${userData.cards.length} 張字卡與硬幣資料全部覆蓋本機。`;
       }
     } catch (e) {
       updateSyncBadge('⚠️ 下載失敗');
@@ -2094,13 +2462,16 @@
       const payload = normalizeFullDataShape(userData);
       const exportObj = {
         app: 'SereneVocabKing',
-        schemaVersion: 3,
+        schemaVersion: 4,
         exportedAt: new Date().toISOString(),
         userName: FIXED_USER,
         updatedAt: payload.updatedAt,
         totalCategories: payload.categories.length,
         totalCards: payload.cards.length,
         posOptions: payload.posOptions,
+        coinRules: payload.coinRules,
+        coins: payload.coins,
+        redemptions: payload.redemptions,
         categories: payload.categories,
         cards: payload.cards,
         dailyLog: payload.dailyLog
@@ -2121,7 +2492,7 @@
 
       const msgEl = document.getElementById('cloud-sync-msg');
       if (msgEl) {
-        msgEl.textContent = `✅ 已匯出完整備份檔「${fileName}」（共 ${payload.categories.length} 個分類、${payload.cards.length} 張字卡與完整答題狀態）。`;
+        msgEl.textContent = `✅ 已匯出完整備份檔「${fileName}」（共 ${payload.categories.length} 個分類、${payload.cards.length} 張字卡、${payload.coins.length} 枚硬幣與完整答題狀態）。`;
       }
     } catch (e) {
       alert(`匯出失敗：${e.message || '未知錯誤'}`);
@@ -2139,7 +2510,7 @@
     const file = event && event.target && event.target.files ? event.target.files[0] : null;
     if (!file) return;
 
-    if (!confirm(`📥 確定要匯入備份檔「${file.name}」嗎？\n匯入後，字卡、字卡狀態與答題狀態將全部覆蓋本機。`)) {
+    if (!confirm(`📥 確定要匯入備份檔「${file.name}」嗎？\n匯入後，字卡、字卡狀態、硬幣與答題狀態將全部覆蓋本機。`)) {
       return;
     }
 
@@ -2161,7 +2532,7 @@
       await applyFullOverrideToLocal(normalized, '📥 已匯入覆蓋本機');
 
       if (msgEl) {
-        msgEl.textContent = `✅ 匯入完成！已將「${file.name}」內 ${userData.categories.length} 個分類、${userData.cards.length} 張字卡與答題狀態全部覆蓋本機。`;
+        msgEl.textContent = `✅ 匯入完成！已將「${file.name}」內 ${userData.categories.length} 個分類、${userData.cards.length} 張字卡、${userData.coins.length} 枚硬幣與答題狀態全部覆蓋本機。`;
       }
     } catch (e) {
       updateSyncBadge('⚠️ 匯入失敗');
@@ -2210,7 +2581,9 @@
         completedIds: [],
         failedTodayIds: [],
         totalAttempts: 0,
-        correctAttempts: 0
+        correctAttempts: 0,
+        claimedRuleCoinsToday: 0,
+        completedRuleIdsToday: []
       };
       saveState();
       return;
@@ -2219,6 +2592,8 @@
     if (!Array.isArray(userData.dailyLog.remainingIds)) userData.dailyLog.remainingIds = [];
     if (!Array.isArray(userData.dailyLog.completedIds)) userData.dailyLog.completedIds = [];
     if (!Array.isArray(userData.dailyLog.failedTodayIds)) userData.dailyLog.failedTodayIds = [];
+    if (!Array.isArray(userData.dailyLog.completedRuleIdsToday)) userData.dailyLog.completedRuleIdsToday = [];
+    if (typeof userData.dailyLog.claimedRuleCoinsToday !== 'number') userData.dailyLog.claimedRuleCoinsToday = 0;
 
     userData.dailyLog.remainingIds = [...new Set(userData.dailyLog.remainingIds)].filter(id => validCardIdSet.has(id));
     userData.dailyLog.completedIds = [...new Set(userData.dailyLog.completedIds)].filter(id => validCardIdSet.has(id));
@@ -2287,6 +2662,485 @@
     return `${rate}%`;
   }
 
+  /* 🪙 硬幣規則評估、發放、上限 100 與兌換邏輯 */
+  function getCoinChallengeMetrics() {
+    const { doneCount, todoCount, remainingCount } = getTodayCounts();
+    const reviewedCount = doneCount + todoCount;
+    const liveAccuracyPct = reviewedCount > 0 ? Math.round((doneCount / reviewedCount) * 100) : 0;
+    const initialTodayTotal = reviewedCount + remainingCount;
+    const claimedToday = typeof userData.dailyLog.claimedRuleCoinsToday === 'number'
+      ? userData.dailyLog.claimedRuleCoinsToday
+      : 0;
+    const rules = normalizeCoinRulesList(userData.coinRules);
+
+    const evaluatedRules = rules.map(rule => {
+      const reviewMet = rule.reviewMode === 'ALL_REMAINING'
+        ? (remainingCount === 0 && initialTodayTotal > 0)
+        : (reviewedCount >= rule.fixedCount);
+      const accuracyMet = reviewedCount > 0 && liveAccuracyPct >= rule.accuracyPct;
+      const met = reviewMet && accuracyMet;
+
+      const targetReviewLabel = rule.reviewMode === 'ALL_REMAINING'
+        ? `全部剩餘題目清零（剩餘 ${remainingCount} 題）`
+        : `已複習 ${reviewedCount} / ${rule.fixedCount} 題`;
+
+      return {
+        ...rule,
+        reviewMet,
+        accuracyMet,
+        met,
+        targetReviewLabel
+      };
+    });
+
+    const unmetRules = evaluatedRules.filter(r => !r.met);
+    const easiestRule = unmetRules.length > 0 ? unmetRules[0] : null;
+    const nextIncrementalRule = evaluatedRules.find(r => r.coins > claimedToday && !r.met) || null;
+
+    return {
+      doneCount,
+      todoCount,
+      remainingCount,
+      reviewedCount,
+      liveAccuracyPct,
+      initialTodayTotal,
+      claimedToday,
+      evaluatedRules,
+      easiestRule,
+      nextIncrementalRule
+    };
+  }
+
+  function formatRuleDescription(rule) {
+    const revText = rule.reviewMode === 'ALL_REMAINING'
+      ? '今日剩餘題目全部完成（剩餘為 0）'
+      : `今日已複習達 ${rule.fixedCount} 題`;
+    return `${revText} 且 當下答對率達 ${rule.accuracyPct}%`;
+  }
+
+  function appendCoinsToInventory(countToAdd, reasonText, ruleCoinsValue) {
+    if (countToAdd <= 0) return;
+    const today = getLogicalDateStr();
+    const nowTimeStr = new Date().toLocaleString('zh-TW', { hour12: false });
+    for (let i = 0; i < countToAdd; i++) {
+      userData.coins.push({
+        id: 'coin_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 6),
+        earnedDate: today,
+        earnedAt: nowTimeStr,
+        reason: reasonText,
+        ruleCoins: ruleCoinsValue
+      });
+    }
+  }
+
+  function openCoinCelebrationModal(deltaCoins, totalRuleCoins, reasonText) {
+    const modal = document.getElementById('coin-celebration-modal');
+    const amtEl = document.getElementById('coin-modal-award-amount');
+    const reasonEl = document.getElementById('coin-modal-reason');
+    if (!modal || !amtEl || !reasonEl) return;
+
+    amtEl.textContent = `🪙 獲得 ${deltaCoins} 枚硬幣！（本階段規則共 ${totalRuleCoins} 枚）`;
+    reasonEl.textContent = `達成原因：${reasonText}`;
+    modal.style.display = 'flex';
+  }
+
+  function closeCoinCelebrationAndGoToCoinsTab() {
+    const modal = document.getElementById('coin-celebration-modal');
+    if (modal) modal.style.display = 'none';
+    switchTab('coins');
+  }
+
+  async function evaluateAndAwardCoinsAfterAnswer(shouldPopModal = true) {
+    syncDailyRollover();
+    const metrics = getCoinChallengeMetrics();
+    const newlyMetRules = metrics.evaluatedRules.filter(r => r.met && r.coins > metrics.claimedToday);
+
+    if (newlyMetRules.length === 0) {
+      return null;
+    }
+
+    // 同時達到多個條件時，只取可獲取最多枚硬幣的那條規則
+    const bestRule = newlyMetRules[newlyMetRules.length - 1];
+    const deltaCoins = Math.max(0, bestRule.coins - metrics.claimedToday);
+    if (deltaCoins <= 0) {
+      return null;
+    }
+
+    const reasonText = `達成「${formatRuleDescription(bestRule)}」（規則 ${bestRule.coins} 枚，已領 ${metrics.claimedToday} 枚，本次發放差額 ${deltaCoins} 枚）`;
+
+    if (userData.coins.length + deltaCoins > MAX_COINS_CAPACITY) {
+      const overflow = userData.coins.length + deltaCoins - MAX_COINS_CAPACITY;
+      pendingCoinsAfterSpaceRedeem = {
+        deltaCoins,
+        bestRule,
+        reasonText
+      };
+      alert(
+        `🪙 硬幣庫存已達或即將超過上限 ${MAX_COINS_CAPACITY} 枚（目前 ${userData.coins.length} 枚，本次需再獲得 ${deltaCoins} 枚，超出 ${overflow} 枚）！\n將前往「硬幣挑戰」兌換出至少 ${overflow} 枚空間，兌換完成後會直接發放這 ${deltaCoins} 枚硬幣喔！`
+      );
+      switchTab('coins');
+      scrollToRedeemSection();
+      return null;
+    }
+
+    userData.dailyLog.claimedRuleCoinsToday = bestRule.coins;
+    if (!userData.dailyLog.completedRuleIdsToday.includes(bestRule.id)) {
+      userData.dailyLog.completedRuleIdsToday.push(bestRule.id);
+    }
+    appendCoinsToInventory(deltaCoins, reasonText, bestRule.coins);
+    await saveState();
+    updateTopCounters();
+
+    if (shouldPopModal) {
+      openCoinCelebrationModal(deltaCoins, bestRule.coins, reasonText);
+    }
+    return { deltaCoins, bestRule, reasonText };
+  }
+
+  function toggleCoinRuleEditor(forceState = null) {
+    const panel = document.getElementById('coin-rule-editor');
+    if (!panel) return;
+    const isOpen = panel.style.display === 'block';
+    const nextOpen = forceState !== null ? forceState : !isOpen;
+    panel.style.display = nextOpen ? 'block' : 'none';
+    if (nextOpen) {
+      renderCoinRuleManageList();
+    }
+  }
+
+  function onRuleReviewModeChange() {
+    const mode = document.getElementById('rule-review-mode').value;
+    const grp = document.getElementById('rule-fixed-count-group');
+    if (grp) grp.style.display = mode === 'FIXED' ? 'block' : 'none';
+  }
+
+  function cancelEditCoinRule() {
+    editingRuleId = null;
+    document.getElementById('rule-review-mode').value = 'FIXED';
+    document.getElementById('rule-fixed-count').value = '10';
+    document.getElementById('rule-accuracy-pct').value = '80';
+    document.getElementById('rule-coin-reward').value = '1';
+    document.getElementById('rule-save-btn').textContent = '➕ 新增規則';
+    onRuleReviewModeChange();
+  }
+
+  function editCoinRule(ruleId) {
+    const rule = userData.coinRules.find(r => r.id === ruleId);
+    if (!rule) return;
+    editingRuleId = rule.id;
+    document.getElementById('rule-review-mode').value = rule.reviewMode;
+    document.getElementById('rule-fixed-count').value = String(rule.fixedCount);
+    document.getElementById('rule-accuracy-pct').value = String(rule.accuracyPct);
+    document.getElementById('rule-coin-reward').value = String(rule.coins);
+    document.getElementById('rule-save-btn').textContent = '💾 儲存此規則修改';
+    onRuleReviewModeChange();
+  }
+
+  async function saveCoinRuleForm() {
+    const reviewMode = document.getElementById('rule-review-mode').value;
+    const fixedCount = Math.max(1, Math.min(10000, Math.round(Number(document.getElementById('rule-fixed-count').value) || 1)));
+    const accuracyPct = Math.max(0, Math.min(100, Math.round(Number(document.getElementById('rule-accuracy-pct').value) || 0)));
+    const coins = Math.max(1, Math.min(MAX_COINS_CAPACITY, Math.round(Number(document.getElementById('rule-coin-reward').value) || 1)));
+
+    const conflict = userData.coinRules.find(r => r.coins === coins && r.id !== editingRuleId);
+    if (conflict) {
+      alert(`每個規則可獲得的硬幣數必須不一樣！「${coins} 枚硬幣」已經有規則使用囉，請輸入不同的硬幣數。`);
+      return;
+    }
+
+    if (editingRuleId) {
+      const idx = userData.coinRules.findIndex(r => r.id === editingRuleId);
+      if (idx !== -1) {
+        userData.coinRules[idx] = {
+          id: editingRuleId,
+          reviewMode,
+          fixedCount,
+          accuracyPct,
+          coins
+        };
+      }
+    } else {
+      userData.coinRules.push({
+        id: 'rule_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        reviewMode,
+        fixedCount,
+        accuracyPct,
+        coins
+      });
+    }
+
+    userData.coinRules = normalizeCoinRulesList(userData.coinRules);
+    cancelEditCoinRule();
+    await saveState();
+    await evaluateAndAwardCoinsAfterAnswer(true);
+    updateTopCounters();
+    renderCoinRuleManageList();
+  }
+
+  async function deleteCoinRule(ruleId) {
+    if (userData.coinRules.length <= 1) {
+      alert('至少要保留 1 條硬幣規則喔！');
+      return;
+    }
+    if (!confirm('確定要刪除這條硬幣規則嗎？')) return;
+    userData.coinRules = userData.coinRules.filter(r => r.id !== ruleId);
+    if (editingRuleId === ruleId) cancelEditCoinRule();
+    await saveState();
+    await evaluateAndAwardCoinsAfterAnswer(true);
+    updateTopCounters();
+    renderCoinRuleManageList();
+  }
+
+  function renderCoinRuleManageList() {
+    const box = document.getElementById('coin-rule-manage-list');
+    if (!box) return;
+    const sorted = normalizeCoinRulesList(userData.coinRules);
+    box.innerHTML = sorted.map((r, idx) => `
+      <div class="rule-progress-card">
+        <div>
+          <strong>順序 #${idx + 1}｜🪙 可得 ${r.coins} 枚硬幣</strong>
+          <div style="font-size:0.88rem; color:#546E7A; margin-top:2px;">條件：${escapeHtml(formatRuleDescription(r))}</div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-xs btn-green" onclick="editCoinRule('${r.id}')">修改</button>
+          <button type="button" class="btn btn-xs btn-pink" onclick="deleteCoinRule('${r.id}')">刪除</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function scrollToRedeemSection() {
+    const el = document.getElementById('coin-redeem-section');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  async function executeCoinRedemption() {
+    const qtyInput = document.getElementById('redeem-coin-qty');
+    const itemInput = document.getElementById('redeem-item-name');
+    const qty = Math.round(Number(qtyInput ? qtyInput.value : 0));
+    const itemName = itemInput ? itemInput.value.trim() : '';
+
+    if (!qty || qty <= 0) {
+      alert('請先輸入要兌換的硬幣個數（至少 1 枚）喔！');
+      qtyInput?.focus();
+      return;
+    }
+    if (!itemName) {
+      alert('請輸入要兌換的物品名稱喔！');
+      itemInput?.focus();
+      return;
+    }
+    if (qty > userData.coins.length) {
+      alert(`目前只有 ${userData.coins.length} 枚硬幣，不足兌換 ${qty} 枚喔！`);
+      return;
+    }
+
+    if (!verifyPasscode('🎁 兌換硬幣密碼確認')) return;
+
+    // 從最早的硬幣開始刪除，刪除個數為輸入的兌換個數
+    const removedCoins = userData.coins.splice(0, qty);
+    const record = {
+      id: 'red_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      redeemedAt: new Date().toLocaleString('zh-TW', { hour12: false }),
+      qty,
+      itemName,
+      removedCoins
+    };
+    userData.redemptions.unshift(record);
+
+    if (qtyInput) qtyInput.value = '';
+    if (itemInput) itemInput.value = '';
+
+    await saveState();
+
+    // 若先前因超過 100 枚上限而暫緩發放硬幣，現在空間足夠就立刻發放
+    if (pendingCoinsAfterSpaceRedeem) {
+      const pending = pendingCoinsAfterSpaceRedeem;
+      if (userData.coins.length + pending.deltaCoins <= MAX_COINS_CAPACITY) {
+        pendingCoinsAfterSpaceRedeem = null;
+        userData.dailyLog.claimedRuleCoinsToday = pending.bestRule.coins;
+        if (!userData.dailyLog.completedRuleIdsToday.includes(pending.bestRule.id)) {
+          userData.dailyLog.completedRuleIdsToday.push(pending.bestRule.id);
+        }
+        appendCoinsToInventory(pending.deltaCoins, pending.reasonText, pending.bestRule.coins);
+        await saveState();
+        updateTopCounters();
+        openCoinCelebrationModal(pending.deltaCoins, pending.bestRule.coins, pending.reasonText);
+        return;
+      }
+    }
+
+    updateTopCounters();
+    alert(`🎉 兌換成功！已從最早的硬幣扣除 ${qty} 枚兌換「${itemName}」（剩餘 ${userData.coins.length} 枚）。`);
+  }
+
+  async function restoreRedemptionRecord(redemptionId) {
+    const idx = userData.redemptions.findIndex(r => r.id === redemptionId);
+    if (idx === -1) return;
+    const rec = userData.redemptions[idx];
+    const restoreList = Array.isArray(rec.removedCoins) && rec.removedCoins.length > 0
+      ? rec.removedCoins
+      : Array.from({ length: rec.qty }, (_, i) => ({
+          id: 'coin_restored_' + Date.now() + '_' + i,
+          earnedDate: getLogicalDateStr(),
+          earnedAt: rec.redeemedAt,
+          reason: `兌換「${rec.itemName}」復原`,
+          ruleCoins: 1
+        }));
+
+    const projectedTotal = userData.coins.length + restoreList.length;
+    if (projectedTotal > MAX_COINS_CAPACITY) {
+      alert(
+        `❌ 無法復原此筆兌換紀錄！\n原因：目前持有 ${userData.coins.length} 枚硬幣，若一次還原 ${restoreList.length} 枚，總數將達 ${projectedTotal} 枚，超過硬幣上限 ${MAX_COINS_CAPACITY} 枚。請先兌換掉至少 ${projectedTotal - MAX_COINS_CAPACITY} 枚後再復原。`
+      );
+      return;
+    }
+
+    if (!confirm(`確定要復原兌換紀錄「${rec.itemName}（${restoreList.length} 枚）」嗎？\n將把該筆硬幣全部還原回去，並清除此筆兌換紀錄。`)) {
+      return;
+    }
+
+    // 還原成未兌換前的樣子，並從兌換紀錄中清除
+    const restoredNormalized = restoreList.map(c => normalizeCoinItem(c));
+    userData.coins = [...restoredNormalized, ...userData.coins];
+    userData.redemptions.splice(idx, 1);
+
+    await saveState();
+    updateTopCounters();
+    alert(`✅ 已成功還原 ${restoredNormalized.length} 枚硬幣，並移除該筆兌換紀錄！`);
+  }
+
+  function renderCoinsTab() {
+    syncDailyRollover();
+    const metrics = getCoinChallengeMetrics();
+    const ownedCount = userData.coins.length;
+
+    const limitBanner = document.getElementById('coin-limit-banner');
+    if (limitBanner) {
+      if (ownedCount >= MAX_COINS_CAPACITY) {
+        limitBanner.style.display = 'block';
+        limitBanner.innerHTML = `⚠️ 硬幣已存滿 ${MAX_COINS_CAPACITY} 枚上限！請先在下方進行兌換，騰出空間後才能再領取新硬幣喔！`;
+      } else if (pendingCoinsAfterSpaceRedeem) {
+        const needSpace = Math.max(0, (ownedCount + pendingCoinsAfterSpaceRedeem.deltaCoins) - MAX_COINS_CAPACITY);
+        limitBanner.style.display = 'block';
+        limitBanner.innerHTML = `⚠️ 尚有 ${pendingCoinsAfterSpaceRedeem.deltaCoins} 枚硬幣待發放，請在下方兌換至少 ${needSpace} 枚硬幣以騰出空間！`;
+      } else {
+        limitBanner.style.display = 'none';
+      }
+    }
+
+    const ownedEl = document.getElementById('coin-owned-count');
+    const revEl = document.getElementById('coin-reviewed-today');
+    const accEl = document.getElementById('coin-live-acc');
+    const claimedEl = document.getElementById('coin-claimed-today');
+    const histCountEl = document.getElementById('coin-history-count');
+
+    if (ownedEl) ownedEl.textContent = String(ownedCount);
+    if (revEl) revEl.textContent = String(metrics.reviewedCount);
+    if (accEl) accEl.textContent = `${metrics.liveAccuracyPct}%`;
+    if (claimedEl) claimedEl.textContent = String(metrics.claimedToday);
+    if (histCountEl) histCountEl.textContent = String(ownedCount);
+
+    // 焦點提示：告知最容易條件，以及若已拿過硬幣，差額還需幾枚即可再拿
+    const spotEl = document.getElementById('coin-next-spotlight');
+    if (spotEl) {
+      if (!metrics.easiestRule) {
+        spotEl.innerHTML = `
+          <div class="spotlight-icon">🏆</div>
+          <div>
+            <div style="font-size:1.15rem; font-weight:900; color:#1B5E20;">太厲害了！今日所有硬幣條件都已達成！</div>
+            <div style="font-size:0.92rem; color:#2E7D32; margin-top:3px;">明天早上 6:00 重置後，又能繼續挑戰新硬幣囉！</div>
+          </div>
+        `;
+      } else {
+        const diffFromClaimed = Math.max(0, metrics.easiestRule.coins - metrics.claimedToday);
+        const nextStageHint = metrics.claimedToday > 0 && metrics.nextIncrementalRule
+          ? `<div style="font-size:0.92rem; font-weight:800; color:#E65100; margin-top:4px;">🚀 進階提示：你今天已拿 ${metrics.claimedToday} 枚，只要再滿足「${metrics.nextIncrementalRule.coins} 枚規則（${formatRuleDescription(metrics.nextIncrementalRule)}）」，即可再獲得 ${Math.max(0, metrics.nextIncrementalRule.coins - metrics.claimedToday)} 枚硬幣！</div>`
+          : '';
+
+        spotEl.innerHTML = `
+          <div class="spotlight-icon">🎯</div>
+          <div>
+            <div style="font-size:1.12rem; font-weight:900; color:#006064;">
+              最容易達成條件（可得 ${metrics.easiestRule.coins} 枚規則，本次差額 +${diffFromClaimed} 枚）：
+            </div>
+            <div style="font-size:0.96rem; font-weight:700; color:#37474F; margin-top:3px;">
+              ${escapeHtml(formatRuleDescription(metrics.easiestRule))}
+            </div>
+            ${nextStageHint}
+          </div>
+        `;
+      }
+    }
+
+    // 今日所有條件清單
+    const rulesListEl = document.getElementById('coin-today-rules-list');
+    if (rulesListEl) {
+      const nextTargetId = metrics.nextIncrementalRule
+        ? metrics.nextIncrementalRule.id
+        : (metrics.easiestRule ? metrics.easiestRule.id : null);
+
+      rulesListEl.innerHTML = metrics.evaluatedRules.map((r, i) => {
+        const isNext = !r.met && r.id === nextTargetId;
+        const statusBadge = r.met
+          ? `<span style="background:#2E7D32; color:#fff; padding:4px 10px; border-radius:999px; font-size:0.84rem; font-weight:800;">✅ 今日已完成</span>`
+          : `<span style="background:#FFF3E0; color:#E65100; border:1px solid #FFB74D; padding:4px 10px; border-radius:999px; font-size:0.84rem; font-weight:800;">⏳ 今日未完成</span>`;
+
+        const diffInfo = r.coins > metrics.claimedToday
+          ? `（若達成可再拿 +${r.coins - metrics.claimedToday} 枚差額）`
+          : `（已達或低於今日已領 ${metrics.claimedToday} 枚）`;
+
+        return `
+          <div class="rule-progress-card ${r.met ? 'done' : ''} ${isNext ? 'next-target' : ''}">
+            <div>
+              <div style="font-weight:900; font-size:1.02rem;">
+                ${isNext ? '🌟 下一個目標｜' : ''}階段 #${i + 1}：🪙 規則 ${r.coins} 枚硬幣 <span style="font-size:0.85rem; color:#6A1B9A;">${diffInfo}</span>
+              </div>
+              <div style="font-size:0.88rem; color:#546E7A; margin-top:3px;">
+                ${escapeHtml(formatRuleDescription(r))} ｜ 目前：${escapeHtml(r.targetReviewLabel)}、當下答對率 ${metrics.liveAccuracyPct}%
+              </div>
+            </div>
+            <div>${statusBadge}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 已獲得硬幣圖像清單
+    const earnedGridEl = document.getElementById('coin-earned-list');
+    if (earnedGridEl) {
+      if (!userData.coins.length) {
+        earnedGridEl.innerHTML = `<div style="color:var(--text-light); font-weight:700; padding:12px 0;">目前還沒有獲得硬幣，快去「開始複習」完成挑戰吧！</div>`;
+      } else {
+        earnedGridEl.innerHTML = userData.coins.map((c, idx) => `
+          <div class="coin-item-card">
+            <div class="coin-artwork">🪙#${idx + 1}</div>
+            <div class="coin-date-text">📅 獲得日期：${escapeHtml(c.earnedDate)}（${escapeHtml(c.earnedAt)}）</div>
+            <div class="coin-reason-text">🏅 原因：${escapeHtml(c.reason)}</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    // 兌換紀錄與復原按鈕
+    const redListEl = document.getElementById('coin-redemption-history');
+    if (redListEl) {
+      if (!userData.redemptions.length) {
+        redListEl.innerHTML = `<div style="font-size:0.9rem; color:#6A1B9A; margin-top:8px;">尚無兌換紀錄。</div>`;
+      } else {
+        redListEl.innerHTML = userData.redemptions.map(rec => `
+          <div class="redeem-log-item">
+            <div>
+              <div style="font-weight:900; color:#880E4F;">🎁 兌換物品：${escapeHtml(rec.itemName)}（扣除 ${rec.qty} 枚硬幣）</div>
+              <div style="font-size:0.84rem; color:#6D4C41; margin-top:2px;">🕒 兌換時間：${escapeHtml(rec.redeemedAt)}</div>
+            </div>
+            <button type="button" class="btn btn-xs btn-green" onclick="restoreRedemptionRecord('${rec.id}')">↩️ 復原</button>
+          </div>
+        `).join('');
+      }
+    }
+  }
+
   function updateTopCounters() {
     const { doneCount, todoCount, remainingCount } = getTodayCounts();
     const accText = getTodayAccuracyText(remainingCount, doneCount, todoCount);
@@ -2295,12 +3149,15 @@
     document.getElementById('today-todo-count').textContent = todoCount;
     document.getElementById('today-rem-count').textContent = remainingCount;
     document.getElementById('today-acc-rate').textContent = accText;
+    document.getElementById('top-coin-count').textContent = String(userData.coins.length);
 
     document.getElementById('stat-done-today').textContent = doneCount;
     document.getElementById('stat-todo-today').textContent = todoCount;
     document.getElementById('stat-rem-today').textContent = remainingCount;
     document.getElementById('stat-total-cards').textContent = userData.cards.length;
     document.getElementById('stat-acc-today').textContent = accText;
+
+    renderCoinsTab();
   }
 
   function updatePrevQuestionButton() {
@@ -2320,7 +3177,7 @@
   }
 
   function switchTab(tabName) {
-    const names = ['review', 'add-word', 'categories', 'stats', 'sync'];
+    const names = ['review', 'coins', 'add-word', 'categories', 'stats', 'sync'];
     document.querySelectorAll('.nav-tab').forEach((el, idx) => {
       el.classList.toggle('active', names[idx] === tabName);
     });
@@ -2328,6 +3185,7 @@
     document.getElementById(`tab-${tabName}`).classList.add('active');
 
     if (tabName === 'review') renderReviewCard(false);
+    if (tabName === 'coins') renderCoinsTab();
     if (tabName === 'categories') renderWordList();
     if (tabName === 'stats') renderStatsChart();
   }
@@ -3458,6 +4316,7 @@
     isViewingWrongAnswer = false;
     isSubmitting = false;
     await saveState();
+    await evaluateAndAwardCoinsAfterAnswer(true);
     updateTopCounters();
     renderReviewCard(false);
   }
@@ -3635,6 +4494,7 @@
         }
 
         await saveState();
+        const awardedInfo = await evaluateAndAwardCoinsAfterAnswer(true);
         updateTopCounters();
 
         await Promise.all([
@@ -3643,7 +4503,9 @@
         ]);
         activeQuestionSnapshot = null;
         isSubmitting = false;
-        renderReviewCard(false);
+        if (!awardedInfo) {
+          renderReviewCard(false);
+        }
       } else {
         card.wrongCount = (typeof card.wrongCount === 'number' ? card.wrongCount : 0) + 1;
 
@@ -3660,6 +4522,7 @@
         }
 
         await saveState();
+        await evaluateAndAwardCoinsAfterAnswer(true);
         updateTopCounters();
 
         await Promise.all([
@@ -3777,6 +4640,16 @@
     deleteCurrentReviewCardWithPasscode,
     submitAnswer,
     finishWrongAnswerAndGoNext,
+    toggleCoinRuleEditor,
+    onRuleReviewModeChange,
+    cancelEditCoinRule,
+    editCoinRule,
+    saveCoinRuleForm,
+    deleteCoinRule,
+    scrollToRedeemSection,
+    executeCoinRedemption,
+    restoreRedemptionRecord,
+    closeCoinCelebrationAndGoToCoinsTab,
     pushToCloud,
     pullFromCloud,
     exportFullBackupJson,
