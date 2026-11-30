@@ -842,7 +842,7 @@
       flex-wrap: wrap;
     }
 
-    /* 🌿 舒適閱讀色調 + 僅在重點數字加強 + 無外圈金色硬幣圖 */
+    /* 🌿 舒適閱讀色調 + 僅在重點數字加強 + 款式 C 純 SVG 金幣（無背景或外圈） */
     .calm-coin-banner {
       background: #F4F9F9;
       border: 2px solid #80DEEA;
@@ -897,33 +897,27 @@
       flex-wrap: wrap;
     }
 
-    /* 🪙 單一金色硬幣圖示（純 CSS 金幣本體，不加任何外圈或外框） */
-    .pure-gold-coin {
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      width: 64px;
-      height: 64px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 32% 28%, #FFF9C4 0%, #FFD54F 42%, #FBC02D 78%, #E6A100 100%);
-      box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.8), inset 0 -3px 5px rgba(179, 116, 0, 0.45);
-      color: #3E2723;
-      font-weight: 900;
+    .svg-dollar-c-mini {
+      width: 24px;
+      height: 24px;
+      display: inline-block;
+      vertical-align: middle;
       flex-shrink: 0;
-      user-select: none;
     }
 
-    .pure-gold-coin .gold-symbol {
-      font-size: 1.55rem;
-      line-height: 1;
+    .svg-dollar-c-coin {
+      width: 66px;
+      height: 66px;
+      display: block;
+      margin: 0 auto;
+      flex-shrink: 0;
     }
 
-    .pure-gold-coin .gold-sub {
-      font-size: 0.76rem;
-      line-height: 1.1;
-      margin-top: 2px;
-      font-weight: 900;
+    .svg-dollar-c-modal {
+      width: 78px;
+      height: 78px;
+      display: block;
+      margin: 0 auto 8px;
     }
 
     .rule-progress-card {
@@ -1040,7 +1034,7 @@
       <div class="user-info">
         <span>🎈 學習者：Serene</span>
         <button type="button" class="gold-pill-btn" onclick="switchTab('coins')">
-          <span class="gold-symbol">🪙</span> 金幣：<span id="top-coin-count" class="gold-pill-num">0</span> / 100
+          <span class="dollar-c-slot" data-size="mini"></span> 金幣：<span id="top-coin-count" class="gold-pill-num">0</span> / 100
         </button>
         <span id="sync-status-badge" class="sync-pill">💾 IndexedDB + Firebase</span>
       </div>
@@ -1054,7 +1048,7 @@
 
     <div class="nav-tabs">
       <div class="nav-tab active" onclick="switchTab('review')">🎯 開始複習</div>
-      <div class="nav-tab" onclick="switchTab('coins')">🪙 金幣挑戰</div>
+      <div class="nav-tab" onclick="switchTab('coins')"><span class="dollar-c-slot" data-size="mini"></span> 金幣挑戰</div>
       <div class="nav-tab" onclick="switchTab('add-word')">➕ 新增單字</div>
       <div class="nav-tab" onclick="switchTab('categories')">📁 分類與字庫</div>
       <div class="nav-tab" onclick="switchTab('stats')">📊 學習統計</div>
@@ -1074,10 +1068,10 @@
       <div id="review-container"></div>
     </div>
 
-    <!-- 🪙 金幣挑戰、規則設定、持有紀錄與兌換分頁 -->
+    <!-- 🪙 款式 C 金幣挑戰、規則設定、持有紀錄與兌換分頁 -->
     <div id="tab-coins" class="tab-panel">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
-        <h2 style="margin:0; color:#00695C;">🪙 Serene 每日金幣挑戰與兌換中心</h2>
+        <h2 style="margin:0; color:#00695C;"><span class="dollar-c-slot" data-size="mini"></span> Serene 每日金幣挑戰與兌換中心</h2>
         <button type="button" class="btn btn-sm btn-secondary" onclick="toggleCoinRuleEditor()">⚙️ 手動設定/變更金幣規則</button>
       </div>
 
@@ -1141,7 +1135,7 @@
       <h3 style="margin:14px 0 8px; color:#263238;">🔥 今日所有金幣條件進度</h3>
       <div id="coin-today-rules-list"></div>
 
-      <h3 style="margin:22px 0 8px; color:#263238;">🪙 已獲得的金幣（共 <span id="coin-history-count" class="key-highlight-accent">0</span> 枚）</h3>
+      <h3 style="margin:22px 0 8px; color:#263238;">已獲得的金幣（共 <span id="coin-history-count" class="key-highlight-accent">0</span> 枚）</h3>
       <div id="coin-earned-list" class="gold-grid"></div>
 
       <div id="coin-redeem-section" class="redeem-box">
@@ -1381,17 +1375,12 @@
   <!-- 🎉 達成金幣門檻慶祝彈跳視窗 -->
   <div id="coin-celebration-modal" class="celebration-modal-backdrop" style="display:none;">
     <div class="celebration-modal-card">
-      <div style="display:flex; justify-content:center; margin-bottom:8px;">
-        <div class="pure-gold-coin">
-          <span class="gold-symbol">🪙</span>
-          <span class="gold-sub">GOLD</span>
-        </div>
-      </div>
+      <div class="dollar-c-slot" data-size="modal"></div>
       <h2 style="margin:8px 0 6px; color:#263238; font-size:1.65rem;">恭喜達成每日金幣挑戰！</h2>
       <div id="coin-modal-award-amount" style="font-size:1.3rem; font-weight:900; color:#D84315; margin:8px 0;"></div>
       <div id="coin-modal-reason" style="background:#F8F9FA; border:2px solid #CFD8DC; border-radius:14px; padding:12px 14px; font-size:0.95rem; font-weight:700; color:#37474F; margin:10px 0 18px;"></div>
       <button type="button" class="btn btn-gold" style="width:100%; font-size:1.12rem;" onclick="closeCoinCelebrationAndGoToCoinsTab()">
-        🪙 查看徽章
+        查看徽章
       </button>
     </div>
   </div>
@@ -1413,6 +1402,42 @@
   const MAX_DISTRACTORS_PER_CARD = 10;
   const MAX_COINS_CAPACITY = 100;
   const PASSCODE_VALUE = '0000';
+
+  let dollarCoinSvgSeq = 0;
+
+  function createStyleCDollarCoinSvg(sizeVariant = 'coin') {
+    const uid = ++dollarCoinSvgSeq;
+    const gradId = `d3_grad_${sizeVariant}_${uid}`;
+    const cls = sizeVariant === 'mini'
+      ? 'svg-dollar-c-mini'
+      : sizeVariant === 'modal'
+        ? 'svg-dollar-c-modal'
+        : 'svg-dollar-c-coin';
+
+    return `
+      <svg class="${cls}" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <radialGradient id="${gradId}" cx="35%" cy="25%" r="75%">
+            <stop offset="0%" stop-color="#FFFDE7" />
+            <stop offset="45%" stop-color="#FFCA28" />
+            <stop offset="100%" stop-color="#C97700" />
+          </radialGradient>
+        </defs>
+        <circle cx="50" cy="50" r="46" fill="url(#${gradId})" />
+        <path d="M47 21 C49 42, 48 59, 51 79" stroke="#854800" stroke-width="4" stroke-linecap="round" />
+        <path d="M55 21 C54 42, 55 59, 53 79" stroke="#854800" stroke-width="4" stroke-linecap="round" />
+        <path d="M65 34 C58 24, 35 26, 35 39 C35 51, 65 49, 65 63 C65 75, 41 76, 34 66"
+              fill="none" stroke="#7A4100" stroke-width="7" stroke-linecap="round" />
+      </svg>
+    `.trim();
+  }
+
+  function hydrateStaticDollarCoinSlots() {
+    document.querySelectorAll('.dollar-c-slot').forEach(slot => {
+      const sz = slot.getAttribute('data-size') || 'mini';
+      slot.innerHTML = createStyleCDollarCoinSvg(sz);
+    });
+  }
 
   const DEFAULT_POS_OPTIONS = [
     { value: 'n.', label: 'n. (名詞)' },
@@ -3084,10 +3109,7 @@
     if (spotEl) {
       if (!metrics.easiestRule) {
         spotEl.innerHTML = `
-          <div class="pure-gold-coin">
-            <span class="gold-symbol">🪙</span>
-            <span class="gold-sub">DONE</span>
-          </div>
+          ${createStyleCDollarCoinSvg('coin')}
           <div>
             <div style="font-size:1.12rem; font-weight:800; color:#00695C;">今日所有金幣挑戰都已達成！</div>
             <div style="font-size:0.94rem; color:#546E7A; margin-top:4px;">明天早上 6:00 重置後，又能繼續挑戰金幣。</div>
@@ -3100,10 +3122,7 @@
           : '';
 
         spotEl.innerHTML = `
-          <div class="pure-gold-coin">
-            <span class="gold-symbol">🪙</span>
-            <span class="gold-sub">+${diffFromClaimed}</span>
-          </div>
+          ${createStyleCDollarCoinSvg('coin')}
           <div>
             <div style="font-size:1.12rem; font-weight:800; color:#263238;">
               下一個挑戰（可得 <span class="key-highlight-accent">${metrics.easiestRule.coins}</span> 枚規則，本次差額 <span class="key-highlight-num">+${diffFromClaimed}</span> 枚）：
@@ -3156,11 +3175,8 @@
       } else {
         earnedGridEl.innerHTML = userData.coins.map((c, idx) => `
           <div class="gold-coin-card">
-            <div class="pure-gold-coin">
-              <span class="gold-symbol">🪙</span>
-              <span class="gold-sub">#${idx + 1}</span>
-            </div>
-            <div class="gold-date-text">獲得日期：${escapeHtml(c.earnedDate)}（${escapeHtml(c.earnedAt)}）</div>
+            ${createStyleCDollarCoinSvg('coin')}
+            <div class="gold-date-text">#${idx + 1} ｜ 獲得日期：${escapeHtml(c.earnedDate)}（${escapeHtml(c.earnedAt)}）</div>
             <div class="gold-reason-text">原因：${escapeHtml(c.reason)}</div>
           </div>
         `).join('');
@@ -4642,6 +4658,7 @@
   }
 
   function refreshAllUI() {
+    hydrateStaticDollarCoinSlots();
     populatePosSelects();
     populateCategorySelects();
     renderDistractorTags('add');
@@ -4702,6 +4719,7 @@
   });
 
   window.addEventListener('DOMContentLoaded', async () => {
+    hydrateStaticDollarCoinSlots();
     try {
       await openIndexedDB();
       const idbData = await loadFullDataFromIndexedDB();
