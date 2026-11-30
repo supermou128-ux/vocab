@@ -977,11 +977,19 @@
       margin-bottom: 12px;
     }
 
+    /* 一列顯示 5 枚硬幣卡片，且硬幣圖片維持原始大小不縮小 */
     .gold-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
       margin-top: 12px;
+      overflow-x: auto;
+    }
+
+    @media (max-width: 780px) {
+      .gold-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
     }
 
     .gold-coin-card {
@@ -989,10 +997,11 @@
       background: #FFFFFF;
       border: 3px solid #E0E0E0;
       border-radius: var(--radius-md);
-      padding: 20px 16px 18px;
+      padding: 16px 10px 14px;
       text-align: center;
       cursor: pointer;
       user-select: none;
+      min-width: 0;
       transition: transform 0.15s, border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
     }
 
@@ -1010,22 +1019,25 @@
     .gold-emoji-icon {
       font-size: 4.4rem;
       line-height: 1.15;
-      display: block;
+      display: inline-block;
+      flex-shrink: 0;
+      transform: none;
       margin-top: 2px;
     }
 
     .gold-date-text {
-      font-size: 0.95rem;
+      font-size: 0.88rem;
       font-weight: 800;
       color: #263238;
-      margin-top: 12px;
+      margin-top: 10px;
+      word-break: break-word;
     }
 
     .gold-reason-text {
-      font-size: 0.9rem;
+      font-size: 0.82rem;
       color: #546E7A;
-      margin-top: 6px;
-      line-height: 1.45;
+      margin-top: 5px;
+      line-height: 1.4;
       word-break: break-word;
     }
 
@@ -1208,7 +1220,7 @@
 
       <!-- ➕ 手動給予硬幣區塊 -->
       <div class="manual-grant-box" style="margin-top:22px;">
-        <h3 style="margin:0 0 12px; color:#E65100;">➕ 手動給予硬幣（需輸入密碼 0000）</h3>
+        <h3 style="margin:0 0 12px; color:#E65100;">➕ 手動給予硬幣</h3>
         <div class="grid-2">
           <div class="form-group" style="margin-bottom:8px;">
             <label style="min-height:auto;">給予硬幣數量（張）</label>
@@ -1233,7 +1245,7 @@
       <div id="coin-earned-list" class="gold-grid"></div>
 
       <div id="coin-redeem-section" class="redeem-box">
-        <h3 style="margin-top:0; color:#263238;">🎁 兌換硬幣與兌換紀錄</h3>
+        <h3 style="margin-top:0; color:#263238;">🎁 兌換硬幣與兌換紀錄（最多保留最新 100 筆）</h3>
 
         <div class="grid-2">
           <div class="form-group">
@@ -1246,9 +1258,9 @@
           </div>
         </div>
 
-        <button type="button" class="btn btn-gold" onclick="executeCoinRedemption()">🎁 確定兌換（需輸入密碼）</button>
+        <button type="button" class="btn btn-gold" onclick="executeCoinRedemption()">🎁 確定兌換</button>
 
-        <h4 style="margin:18px 0 6px; color:#263238;">📜 兌換紀錄（可按「復原」將該筆銀幣還原回去）</h4>
+        <h4 style="margin:18px 0 6px; color:#263238;">📜 兌換紀錄（最新 100 筆｜可按「復原」將該筆銀幣還原回去）</h4>
         <div id="coin-redemption-history"></div>
       </div>
     </div>
@@ -1492,6 +1504,7 @@
   const MAX_TOTAL_CARDS = 100000;
   const MAX_DISTRACTORS_PER_CARD = 10;
   const DEFAULT_COIN_ALERT_THRESHOLD = 100;
+  const MAX_REDEMPTION_RECORDS = 100;
   const PASSCODE_VALUE = '0000';
 
   const DEFAULT_POS_OPTIONS = [
@@ -1565,6 +1578,11 @@
       itemName: String(rec.itemName || '未命名物品'),
       removedCoins
     };
+  }
+
+  function normalizeRedemptionsList(rawList) {
+    if (!Array.isArray(rawList)) return [];
+    return rawList.slice(0, MAX_REDEMPTION_RECORDS).map(r => normalizeRedemptionRecord(r));
   }
 
   function normalizePosOptionsList(rawList) {
@@ -1671,7 +1689,6 @@
   let editDistractorsDraft = [];
   let editingRuleId = null;
   let selectedCoinIds = new Set();
-  // 僅保存「最近一次刪除」的硬幣快照；一旦發生手動給予或兌換硬幣，即清空失效
   let lastDeletedCoinsSnapshot = null;
 
   function isAnyDoubleQuote(ch) {
@@ -1857,9 +1874,7 @@
     const coins = Array.isArray(rawObj && rawObj.coins)
       ? rawObj.coins.map(c => normalizeCoinItem(c, todayStr))
       : [];
-    const redemptions = Array.isArray(rawObj && rawObj.redemptions)
-      ? rawObj.redemptions.map(r => normalizeRedemptionRecord(r))
-      : [];
+    const redemptions = normalizeRedemptionsList(rawObj && rawObj.redemptions);
 
     const categories = Array.isArray(rawObj && rawObj.categories) && rawObj.categories.length > 0
       ? rawObj.categories.map((c, idx) => ({
@@ -3106,7 +3121,6 @@
 
     if (!verifyPasscode('🪙 手動給予硬幣密碼確認')) return;
 
-    // 只要手動給予硬幣，先前的單次刪除復原快照即失效
     lastDeletedCoinsSnapshot = null;
 
     appendCoinsToInventory(qty, reason, qty);
@@ -3163,7 +3177,6 @@
     }
     if (!verifyPasscode('🗑️ 刪除硬幣密碼確認')) return;
 
-    // 保留原始順序與完整欄位，供「當次復原」使用
     const removedList = userData.coins
       .filter(c => selectedCoinIds.has(c.id))
       .map(c => ({ ...c }));
@@ -3193,7 +3206,6 @@
       }
     }
     userData.coins = merged;
-    // 只可恢復當次刪除一次，復原後即清空快照
     lastDeletedCoinsSnapshot = null;
 
     await saveState();
@@ -3229,7 +3241,6 @@
 
     if (!verifyPasscode('🎁 兌換硬幣密碼確認')) return;
 
-    // 只要兌換硬幣，先前的單次刪除復原快照即失效
     lastDeletedCoinsSnapshot = null;
 
     const removedCoins = userData.coins.splice(0, qty);
@@ -3242,7 +3253,7 @@
       itemName,
       removedCoins
     };
-    userData.redemptions.unshift(record);
+    userData.redemptions = [record, ...userData.redemptions].slice(0, MAX_REDEMPTION_RECORDS);
 
     if (qtyInput) qtyInput.value = '';
     if (itemInput) itemInput.value = '';
@@ -3384,10 +3395,11 @@
 
     const redListEl = document.getElementById('coin-redemption-history');
     if (redListEl) {
-      if (!userData.redemptions.length) {
+      const shownRedemptions = normalizeRedemptionsList(userData.redemptions);
+      if (!shownRedemptions.length) {
         redListEl.innerHTML = `<div style="font-size:0.9rem; color:#607D8B; margin-top:8px;">尚無兌換紀錄。</div>`;
       } else {
-        redListEl.innerHTML = userData.redemptions.map(rec => `
+        redListEl.innerHTML = shownRedemptions.map(rec => `
           <div class="redeem-log-item">
             <div>
               <div style="font-weight:800; color:#263238;">🎁 兌換物品：${escapeHtml(rec.itemName)}（扣除 🪙 <span class="key-highlight-accent">${rec.qty}</span> 枚銀幣）</div>
