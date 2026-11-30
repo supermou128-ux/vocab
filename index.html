@@ -18,11 +18,8 @@
       --accent-green: #66BB6A;
       --accent-pink: #EC407A;
       --accent-purple: #AB47BC;
-      --gold-bright: #FFD54F;
-      --gold-rich: #FFA000;
-      --gold-deep: #FF6F00;
-      --text-main: #37474F;
-      --text-light: #78909C;
+      --text-main: #263238;
+      --text-light: #607D8B;
       --radius-lg: 24px;
       --radius-md: 16px;
       --shadow: 0 8px 20px rgba(0, 150, 136, 0.12);
@@ -90,11 +87,10 @@
     .btn-green { background: var(--accent-green); }
     .btn-pink { background: var(--accent-pink); }
     .btn-purple { background: var(--accent-purple); }
-    .btn-yellow { background: var(--accent-yellow); color: #4E342E; }
+    .btn-yellow { background: var(--accent-yellow); color: #37474F; }
     .btn-gold {
-      background: linear-gradient(135deg, #FFE082 0%, #FFB300 60%, #FF8F00 100%);
-      color: #3E2723;
-      box-shadow: 0 4px 0 #E65100, 0 6px 16px rgba(255, 160, 0, 0.35);
+      background: linear-gradient(145deg, #FFE082 0%, #FFC107 65%, #FFA000 100%);
+      color: #263238;
     }
     .btn-danger { background: #EF5350; }
     .btn-sm { padding: 8px 14px; font-size: 0.92rem; border-radius: 12px; }
@@ -146,22 +142,24 @@
     .gold-pill-btn {
       font-size: 0.95rem;
       padding: 6px 14px;
-      border-radius: 999px;
-      background: linear-gradient(135deg, #FFF8E1 0%, #FFE082 100%);
-      border: 2px solid #FFA000;
-      color: #4E342E;
-      font-weight: 900;
+      border-radius: 20px;
+      background: #FFFDF5;
+      border: 2px solid #FBC02D;
+      color: #263238;
+      font-weight: 800;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      box-shadow: 0 3px 10px rgba(255, 160, 0, 0.28);
-      animation: goldPulse 2.2s ease-in-out infinite;
     }
 
-    @keyframes goldPulse {
-      0%, 100% { box-shadow: 0 3px 10px rgba(255, 160, 0, 0.28); transform: scale(1); }
-      50% { box-shadow: 0 4px 16px rgba(255, 143, 0, 0.55); transform: scale(1.02); }
+    .gold-pill-num {
+      color: #D84315;
+      font-size: 1.12rem;
+      font-weight: 900;
+      text-decoration: underline;
+      text-decoration-color: #FFB300;
+      text-underline-offset: 2px;
     }
 
     .status-badges {
@@ -290,7 +288,7 @@
 
     .review-fib-badge {
       background: var(--accent-yellow);
-      color: #4E342E;
+      color: #37474F;
     }
 
     .diff-badge {
@@ -674,7 +672,7 @@
     .fib-pill {
       display: inline-block;
       background: var(--accent-yellow);
-      color: #4E342E;
+      color: #37474F;
       padding: 3px 10px;
       border-radius: 12px;
       font-size: 0.85rem;
@@ -844,10 +842,10 @@
       flex-wrap: wrap;
     }
 
-    /* ✨ 亮金色激勵樣式（無銀色、不使用 SVG） */
-    .gold-hero-banner {
-      background: linear-gradient(135deg, #FFFDE7 0%, #FFE082 52%, #FFCA28 100%);
-      border: 3px solid #FF8F00;
+    /* 🌿 舒適閱讀色調 + 僅在重點數字加強 + 無外圈金色硬幣圖 */
+    .calm-coin-banner {
+      background: #F4F9F9;
+      border: 2px solid #80DEEA;
       border-radius: var(--radius-lg);
       padding: 18px 20px;
       margin-bottom: 18px;
@@ -856,50 +854,81 @@
       align-items: center;
       justify-content: space-between;
       gap: 14px;
-      box-shadow: 0 8px 22px rgba(255, 160, 0, 0.25);
     }
 
-    .gold-limit-alert {
+    .key-highlight-num {
+      color: #D84315;
+      font-size: 1.48rem;
+      font-weight: 900;
+      background: #FFF8E1;
+      padding: 1px 8px;
+      border-radius: 8px;
+      border-bottom: 3px solid #FFB300;
+    }
+
+    .key-highlight-accent {
+      color: #00695C;
+      font-weight: 900;
+      background: #E0F2F1;
+      padding: 1px 7px;
+      border-radius: 7px;
+    }
+
+    .coin-limit-alert {
       background: #FFEBEE;
-      border: 3px solid #EF5350;
+      border: 2px solid #EF5350;
       border-radius: var(--radius-md);
       padding: 14px 16px;
       margin-bottom: 16px;
       color: #B71C1C;
-      font-weight: 800;
+      font-weight: 700;
     }
 
-    .next-challenge-spotlight {
-      background: linear-gradient(135deg, #FFFDE7 0%, #FFF3C4 60%, #FFE082 100%);
-      border: 3px solid #FF6F00;
+    .next-challenge-box {
+      background: #F8FBFC;
+      border: 2px solid #4DD0E1;
+      border-left: 6px solid #00838F;
       border-radius: var(--radius-lg);
-      padding: 18px 20px;
+      padding: 16px 20px;
       margin-bottom: 18px;
       display: flex;
       align-items: center;
       gap: 16px;
       flex-wrap: wrap;
-      box-shadow: 0 8px 24px rgba(255, 111, 0, 0.22);
     }
 
-    .gold-medallion-badge {
-      font-size: 2.3rem;
-      background: radial-gradient(circle at 30% 30%, #FFF9C4 0%, #FFD54F 55%, #FF8F00 100%);
-      border: 3px solid #FF6F00;
-      border-radius: 50%;
-      width: 70px;
-      height: 70px;
-      display: flex;
+    /* 🪙 單一金色硬幣圖示（純 CSS 金幣本體，不加任何外圈或外框） */
+    .pure-gold-coin {
+      display: inline-flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, #FFF9C4 0%, #FFD54F 42%, #FBC02D 78%, #E6A100 100%);
+      box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.8), inset 0 -3px 5px rgba(179, 116, 0, 0.45);
+      color: #3E2723;
+      font-weight: 900;
       flex-shrink: 0;
-      box-shadow: 0 0 18px rgba(255, 179, 0, 0.65);
-      animation: bounceScale 1.1s ease-in-out infinite alternate;
+      user-select: none;
+    }
+
+    .pure-gold-coin .gold-symbol {
+      font-size: 1.55rem;
+      line-height: 1;
+    }
+
+    .pure-gold-coin .gold-sub {
+      font-size: 0.76rem;
+      line-height: 1.1;
+      margin-top: 2px;
+      font-weight: 900;
     }
 
     .rule-progress-card {
-      background: #FFFDF5;
-      border: 2px solid #FFE082;
+      background: #FFFFFF;
+      border: 2px solid #CFD8DC;
       border-radius: var(--radius-md);
       padding: 14px 16px;
       margin-bottom: 10px;
@@ -911,20 +940,18 @@
     }
 
     .rule-progress-card.done {
-      background: linear-gradient(135deg, #FFFDE7 0%, #E8F5E9 100%);
-      border: 2px solid #FFB300;
+      background: #F1F8E9;
+      border-color: #81C784;
     }
 
     .rule-progress-card.next-challenge-card {
-      background: linear-gradient(135deg, #FFFDE7 0%, #FFE082 100%);
-      border: 3px solid #FF6F00;
-      box-shadow: 0 6px 18px rgba(255, 143, 0, 0.3);
-      transform: scale(1.01);
+      background: #E0F7FA;
+      border: 2px solid #0097A7;
     }
 
     .rule-editor-box {
-      background: #FFFDE7;
-      border: 3px solid #FFB300;
+      background: #F5F9FA;
+      border: 2px solid #80CBC4;
       border-radius: var(--radius-lg);
       padding: 18px;
       margin-bottom: 20px;
@@ -932,77 +959,45 @@
 
     .gold-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
       gap: 14px;
       margin-top: 12px;
     }
 
     .gold-coin-card {
-      background: linear-gradient(160deg, #FFFDE7 0%, #FFF8E1 48%, #FFE082 100%);
-      border: 3px solid #FFB300;
+      background: #FFFFFF;
+      border: 2px solid #E0E0E0;
       border-radius: var(--radius-md);
       padding: 16px 14px;
       text-align: center;
-      box-shadow: 0 6px 16px rgba(255, 160, 0, 0.25);
-      transition: transform 0.15s ease;
-    }
-
-    .gold-coin-card:hover {
-      transform: translateY(-3px);
-    }
-
-    .gold-coin-emblem {
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      width: 68px;
-      height: 68px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 30% 25%, #FFFDE7 0%, #FFD54F 55%, #FF8F00 100%);
-      border: 3px solid #FF6F00;
-      color: #3E2723;
-      font-weight: 900;
-      box-shadow: 0 0 14px rgba(255, 179, 0, 0.55);
-      margin: 0 auto 8px;
-    }
-
-    .gold-coin-emblem .coin-icon {
-      font-size: 1.55rem;
-      line-height: 1;
-    }
-
-    .gold-coin-emblem .coin-num {
-      font-size: 0.78rem;
-      line-height: 1.1;
-      margin-top: 2px;
     }
 
     .gold-date-text {
       font-size: 0.86rem;
-      font-weight: 900;
-      color: #5D4037;
+      font-weight: 800;
+      color: #263238;
+      margin-top: 8px;
     }
 
     .gold-reason-text {
       font-size: 0.84rem;
-      color: #4E342E;
+      color: #546E7A;
       margin-top: 4px;
       line-height: 1.35;
       word-break: break-word;
     }
 
     .redeem-box {
-      background: linear-gradient(135deg, #FFF8E1 0%, #FFECB3 100%);
-      border: 3px solid #FF8F00;
+      background: #F8F9FA;
+      border: 2px solid #B0BEC5;
       border-radius: var(--radius-lg);
       padding: 18px;
       margin-top: 20px;
     }
 
     .redeem-log-item {
-      background: #FFFDF7;
-      border: 2px solid #FFB300;
+      background: #FFFFFF;
+      border: 2px solid #CFD8DC;
       border-radius: var(--radius-md);
       padding: 12px 14px;
       margin-top: 10px;
@@ -1016,7 +1011,7 @@
     .celebration-modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(62, 39, 35, 0.68);
+      background: rgba(38, 50, 56, 0.58);
       z-index: 10000;
       display: flex;
       align-items: center;
@@ -1026,14 +1021,14 @@
     }
 
     .celebration-modal-card {
-      background: linear-gradient(180deg, #FFFDE7 0%, #FFE082 100%);
-      border: 5px solid #FF6F00;
-      border-radius: 28px;
-      max-width: 480px;
+      background: #FFFFFF;
+      border: 4px solid #FBC02D;
+      border-radius: 26px;
+      max-width: 460px;
       width: 100%;
       padding: 26px 22px;
       text-align: center;
-      box-shadow: 0 18px 44px rgba(255, 111, 0, 0.45);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.2);
       animation: popIn 0.25s ease;
     }
   </style>
@@ -1045,7 +1040,7 @@
       <div class="user-info">
         <span>🎈 學習者：Serene</span>
         <button type="button" class="gold-pill-btn" onclick="switchTab('coins')">
-          🪙 金幣：<span id="top-coin-count">0</span> / 100
+          <span class="gold-symbol">🪙</span> 金幣：<span id="top-coin-count" class="gold-pill-num">0</span> / 100
         </button>
         <span id="sync-status-badge" class="sync-pill">💾 IndexedDB + Firebase</span>
       </div>
@@ -1082,18 +1077,18 @@
     <!-- 🪙 金幣挑戰、規則設定、持有紀錄與兌換分頁 -->
     <div id="tab-coins" class="tab-panel">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
-        <h2 style="margin:0; color:#E65100;">🪙 Serene 每日金幣挑戰與兌換中心</h2>
-        <button type="button" class="btn btn-sm btn-gold" onclick="toggleCoinRuleEditor()">⚙️ 手動設定/變更金幣規則</button>
+        <h2 style="margin:0; color:#00695C;">🪙 Serene 每日金幣挑戰與兌換中心</h2>
+        <button type="button" class="btn btn-sm btn-secondary" onclick="toggleCoinRuleEditor()">⚙️ 手動設定/變更金幣規則</button>
       </div>
 
-      <div id="coin-limit-banner" class="gold-limit-alert" style="display:none;"></div>
+      <div id="coin-limit-banner" class="coin-limit-alert" style="display:none;"></div>
 
-      <div class="gold-hero-banner">
+      <div class="calm-coin-banner">
         <div>
-          <div style="font-size:1.28rem; font-weight:900; color:#4E342E;">
-            🪙 目前持有金幣：<span id="coin-owned-count">0</span> / 100 枚 ✨
+          <div style="font-size:1.22rem; font-weight:800; color:#263238;">
+            目前持有金幣：<span id="coin-owned-count" class="key-highlight-num">0</span> 枚 <span style="font-size:0.95rem; color:#607D8B;">（上限 100 枚）</span>
           </div>
-          <div id="coin-summary-line" style="font-size:0.94rem; font-weight:800; color:#5D4037; margin-top:5px;">
+          <div id="coin-summary-line" style="font-size:0.94rem; font-weight:700; color:#455A64; margin-top:6px;">
             今日已複習數：0 題 ｜ 當下答對率：0% ｜ 今日挑戰已領取：0 枚
           </div>
         </div>
@@ -1102,11 +1097,11 @@
         </div>
       </div>
 
-      <div id="coin-next-spotlight" class="next-challenge-spotlight"></div>
+      <div id="coin-next-spotlight" class="next-challenge-box"></div>
 
       <div id="coin-rule-editor" class="rule-editor-box" style="display:none;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
-          <strong style="color:#BF360C; font-size:1.1rem;">⚙️ 設計 / 變更金幣規則（每條規則金幣數必須不同，系統自動依最少排至最多）</strong>
+          <strong style="color:#006064; font-size:1.05rem;">⚙️ 設計 / 變更金幣規則（每條規則金幣數必須不同，系統自動依最少排至最多）</strong>
           <button type="button" class="btn btn-xs btn-danger" onclick="toggleCoinRuleEditor(false)">✖ 關閉設定</button>
         </div>
 
@@ -1137,21 +1132,21 @@
 
         <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
           <button id="rule-save-btn" type="button" class="btn btn-sm btn-green" onclick="saveCoinRuleForm()">➕ 新增規則</button>
-          <button type="button" class="btn btn-sm btn-gold" onclick="cancelEditCoinRule()">清除表單</button>
+          <button type="button" class="btn btn-sm btn-secondary" onclick="cancelEditCoinRule()">清除表單</button>
         </div>
 
         <div id="coin-rule-manage-list"></div>
       </div>
 
-      <h3 style="margin:14px 0 8px; color:#E65100;">🔥 今日所有金幣條件進度</h3>
+      <h3 style="margin:14px 0 8px; color:#263238;">🔥 今日所有金幣條件進度</h3>
       <div id="coin-today-rules-list"></div>
 
-      <h3 style="margin:22px 0 8px; color:#E65100;">👑 已獲得的金幣（共 <span id="coin-history-count">0</span> 枚）</h3>
+      <h3 style="margin:22px 0 8px; color:#263238;">🪙 已獲得的金幣（共 <span id="coin-history-count" class="key-highlight-accent">0</span> 枚）</h3>
       <div id="coin-earned-list" class="gold-grid"></div>
 
       <div id="coin-redeem-section" class="redeem-box">
-        <h3 style="margin-top:0; color:#BF360C;">🎁 兌換金幣與兌換紀錄</h3>
-        <p style="margin-top:0; font-size:0.92rem; color:#4E342E;">
+        <h3 style="margin-top:0; color:#263238;">🎁 兌換金幣與兌換紀錄</h3>
+        <p style="margin-top:0; font-size:0.92rem; color:#546E7A;">
           輸入欲兌換的金幣個數與兌換物品，按下確定並輸入密碼（<code>0000</code>）後，將從<strong>最早獲得的金幣</strong>開始刪除對應個數。
         </p>
 
@@ -1168,7 +1163,7 @@
 
         <button type="button" class="btn btn-gold" onclick="executeCoinRedemption()">🎁 確定兌換（需輸入密碼）</button>
 
-        <h4 style="margin:18px 0 6px; color:#BF360C;">📜 兌換紀錄（可按「復原」將該筆金幣還原回去）</h4>
+        <h4 style="margin:18px 0 6px; color:#263238;">📜 兌換紀錄（可按「復原」將該筆金幣還原回去）</h4>
         <div id="coin-redemption-history"></div>
       </div>
     </div>
@@ -1386,11 +1381,16 @@
   <!-- 🎉 達成金幣門檻慶祝彈跳視窗 -->
   <div id="coin-celebration-modal" class="celebration-modal-backdrop" style="display:none;">
     <div class="celebration-modal-card">
-      <div style="font-size:4rem; line-height:1.1;">🎊🪙✨🏆</div>
-      <h2 style="margin:10px 0 6px; color:#BF360C; font-size:1.75rem;">恭喜達成每日金幣挑戰！</h2>
-      <div id="coin-modal-award-amount" style="font-size:1.5rem; font-weight:900; color:#E65100; margin:8px 0;"></div>
-      <div id="coin-modal-reason" style="background:#FFFDF7; border:3px solid #FF8F00; border-radius:14px; padding:12px 14px; font-size:0.98rem; font-weight:700; color:#4E342E; margin:10px 0 18px;"></div>
-      <button type="button" class="btn btn-gold" style="width:100%; font-size:1.15rem;" onclick="closeCoinCelebrationAndGoToCoinsTab()">
+      <div style="display:flex; justify-content:center; margin-bottom:8px;">
+        <div class="pure-gold-coin">
+          <span class="gold-symbol">🪙</span>
+          <span class="gold-sub">GOLD</span>
+        </div>
+      </div>
+      <h2 style="margin:8px 0 6px; color:#263238; font-size:1.65rem;">恭喜達成每日金幣挑戰！</h2>
+      <div id="coin-modal-award-amount" style="font-size:1.3rem; font-weight:900; color:#D84315; margin:8px 0;"></div>
+      <div id="coin-modal-reason" style="background:#F8F9FA; border:2px solid #CFD8DC; border-radius:14px; padding:12px 14px; font-size:0.95rem; font-weight:700; color:#37474F; margin:10px 0 18px;"></div>
+      <button type="button" class="btn btn-gold" style="width:100%; font-size:1.12rem;" onclick="closeCoinCelebrationAndGoToCoinsTab()">
         🪙 查看徽章
       </button>
     </div>
@@ -2708,7 +2708,6 @@
     return `${rate}%`;
   }
 
-  /* 🪙 金幣規則評估、發放、上限 100 與兌換邏輯 */
   function getCoinChallengeMetrics() {
     const { doneCount, todoCount, remainingCount } = getTodayCounts();
     const reviewedCount = doneCount + todoCount;
@@ -2785,7 +2784,7 @@
     const reasonEl = document.getElementById('coin-modal-reason');
     if (!modal || !amtEl || !reasonEl) return;
 
-    amtEl.textContent = `🪙 獲得 ${deltaCoins} 枚金幣！（本階段規則共 ${totalRuleCoins} 枚）`;
+    amtEl.textContent = `獲得 ${deltaCoins} 枚金幣（本階段規則 ${totalRuleCoins} 枚）`;
     reasonEl.textContent = `達成原因：${reasonText}`;
     modal.style.display = 'flex';
   }
@@ -2821,7 +2820,7 @@
         reasonText
       };
       alert(
-        `🪙 金幣庫存已達或即將超過上限 ${MAX_COINS_CAPACITY} 枚（目前 ${userData.coins.length} 枚，本次需再獲得 ${deltaCoins} 枚，超出 ${overflow} 枚）！\n將前往「金幣挑戰」兌換出至少 ${overflow} 枚空間，兌換完成後會直接發放這 ${deltaCoins} 枚金幣喔！`
+        `金幣庫存已達或即將超過上限 ${MAX_COINS_CAPACITY} 枚（目前 ${userData.coins.length} 枚，本次需再獲得 ${deltaCoins} 枚，超出 ${overflow} 枚）。\n將前往「金幣挑戰」兌換出至少 ${overflow} 枚空間，兌換完成後會直接發放這 ${deltaCoins} 枚金幣。`
       );
       switchTab('coins');
       scrollToRedeemSection();
@@ -2943,7 +2942,7 @@
     box.innerHTML = sorted.map((r, idx) => `
       <div class="rule-progress-card">
         <div>
-          <strong>順序 #${idx + 1}｜🪙 可得 ${r.coins} 枚金幣</strong>
+          <strong>順序 #${idx + 1}｜可得 <span class="key-highlight-accent">${r.coins}</span> 枚金幣</strong>
           <div style="font-size:0.88rem; color:#546E7A; margin-top:2px;">條件：${escapeHtml(formatRuleDescription(r))}</div>
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -3014,7 +3013,7 @@
     }
 
     updateTopCounters();
-    alert(`🎉 兌換成功！已從最早的金幣扣除 ${qty} 枚兌換「${itemName}」（剩餘 ${userData.coins.length} 枚）。`);
+    alert(`兌換成功！已從最早的金幣扣除 ${qty} 枚兌換「${itemName}」（剩餘 ${userData.coins.length} 枚）。`);
   }
 
   async function restoreRedemptionRecord(redemptionId) {
@@ -3034,7 +3033,7 @@
     const projectedTotal = userData.coins.length + restoreList.length;
     if (projectedTotal > MAX_COINS_CAPACITY) {
       alert(
-        `❌ 無法復原此筆兌換紀錄！\n原因：目前持有 ${userData.coins.length} 枚金幣，若一次還原 ${restoreList.length} 枚，總數將達 ${projectedTotal} 枚，超過金幣上限 ${MAX_COINS_CAPACITY} 枚。請先兌換掉至少 ${projectedTotal - MAX_COINS_CAPACITY} 枚後再復原。`
+        `無法復原此筆兌換紀錄。\n原因：目前持有 ${userData.coins.length} 枚金幣，若一次還原 ${restoreList.length} 枚，總數將達 ${projectedTotal} 枚，超過金幣上限 ${MAX_COINS_CAPACITY} 枚。請先兌換掉至少 ${projectedTotal - MAX_COINS_CAPACITY} 枚後再復原。`
       );
       return;
     }
@@ -3049,7 +3048,7 @@
 
     await saveState();
     updateTopCounters();
-    alert(`✅ 已成功還原 ${restoredNormalized.length} 枚金幣，並移除該筆兌換紀錄！`);
+    alert(`已成功還原 ${restoredNormalized.length} 枚金幣，並移除該筆兌換紀錄。`);
   }
 
   function renderCoinsTab() {
@@ -3061,11 +3060,11 @@
     if (limitBanner) {
       if (ownedCount >= MAX_COINS_CAPACITY) {
         limitBanner.style.display = 'block';
-        limitBanner.innerHTML = `⚠️ 金幣已存滿 ${MAX_COINS_CAPACITY} 枚上限！請先在下方進行兌換，騰出空間後才能再領取新金幣喔！`;
+        limitBanner.innerHTML = `⚠️ 金幣已存滿 ${MAX_COINS_CAPACITY} 枚上限！請先在下方進行兌換，騰出空間後才能再領取新金幣。`;
       } else if (pendingCoinsAfterSpaceRedeem) {
         const needSpace = Math.max(0, (ownedCount + pendingCoinsAfterSpaceRedeem.deltaCoins) - MAX_COINS_CAPACITY);
         limitBanner.style.display = 'block';
-        limitBanner.innerHTML = `⚠️ 尚有 ${pendingCoinsAfterSpaceRedeem.deltaCoins} 枚金幣待發放，請在下方兌換至少 ${needSpace} 枚金幣以騰出空間！`;
+        limitBanner.innerHTML = `⚠️ 尚有 ${pendingCoinsAfterSpaceRedeem.deltaCoins} 枚金幣待發放，請在下方兌換至少 ${needSpace} 枚金幣以騰出空間。`;
       } else {
         limitBanner.style.display = 'none';
       }
@@ -3085,25 +3084,31 @@
     if (spotEl) {
       if (!metrics.easiestRule) {
         spotEl.innerHTML = `
-          <div class="gold-medallion-badge">👑</div>
+          <div class="pure-gold-coin">
+            <span class="gold-symbol">🪙</span>
+            <span class="gold-sub">DONE</span>
+          </div>
           <div>
-            <div style="font-size:1.18rem; font-weight:900; color:#BF360C;">太厲害了！今日所有金幣挑戰都已達成！✨</div>
-            <div style="font-size:0.94rem; font-weight:700; color:#4E342E; margin-top:4px;">明天早上 6:00 重置後，又能繼續挑戰更多金幣囉！</div>
+            <div style="font-size:1.12rem; font-weight:800; color:#00695C;">今日所有金幣挑戰都已達成！</div>
+            <div style="font-size:0.94rem; color:#546E7A; margin-top:4px;">明天早上 6:00 重置後，又能繼續挑戰金幣。</div>
           </div>
         `;
       } else {
         const diffFromClaimed = Math.max(0, metrics.easiestRule.coins - metrics.claimedToday);
         const nextStageHint = metrics.claimedToday > 0 && metrics.nextIncrementalRule
-          ? `<div style="font-size:0.94rem; font-weight:900; color:#BF360C; margin-top:5px;">🔥 進階激勵：你今天已拿 ${metrics.claimedToday} 枚，只要再滿足「${metrics.nextIncrementalRule.coins} 枚規則（${formatRuleDescription(metrics.nextIncrementalRule)}）」，即可再獲得 ${Math.max(0, metrics.nextIncrementalRule.coins - metrics.claimedToday)} 枚金幣！</div>`
+          ? `<div style="font-size:0.92rem; font-weight:700; color:#00695C; margin-top:5px;">進階目標：今日已領 ${metrics.claimedToday} 枚，再達成「${metrics.nextIncrementalRule.coins} 枚規則（${formatRuleDescription(metrics.nextIncrementalRule)}）」可再得 <span class="key-highlight-accent">+${Math.max(0, metrics.nextIncrementalRule.coins - metrics.claimedToday)}</span> 枚。</div>`
           : '';
 
         spotEl.innerHTML = `
-          <div class="gold-medallion-badge">🪙</div>
+          <div class="pure-gold-coin">
+            <span class="gold-symbol">🪙</span>
+            <span class="gold-sub">+${diffFromClaimed}</span>
+          </div>
           <div>
-            <div style="font-size:1.15rem; font-weight:900; color:#BF360C;">
-              下一個挑戰（可得 ${metrics.easiestRule.coins} 枚規則，本次差額 +${diffFromClaimed} 枚）：
+            <div style="font-size:1.12rem; font-weight:800; color:#263238;">
+              下一個挑戰（可得 <span class="key-highlight-accent">${metrics.easiestRule.coins}</span> 枚規則，本次差額 <span class="key-highlight-num">+${diffFromClaimed}</span> 枚）：
             </div>
-            <div style="font-size:0.98rem; font-weight:800; color:#3E2723; margin-top:4px;">
+            <div style="font-size:0.96rem; font-weight:700; color:#37474F; margin-top:4px;">
               ${escapeHtml(formatRuleDescription(metrics.easiestRule))}
             </div>
             ${nextStageHint}
@@ -3121,20 +3126,20 @@
       rulesListEl.innerHTML = metrics.evaluatedRules.map((r, i) => {
         const isNext = !r.met && r.id === nextTargetId;
         const statusBadge = r.met
-          ? `<span style="background:#2E7D32; color:#fff; padding:4px 10px; border-radius:999px; font-size:0.84rem; font-weight:800;">✅ 今日已完成</span>`
+          ? `<span style="background:#E8F5E9; color:#2E7D32; border:1px solid #81C784; padding:4px 10px; border-radius:999px; font-size:0.84rem; font-weight:800;">✅ 今日已完成</span>`
           : `<span style="background:#FFF3E0; color:#E65100; border:1px solid #FFB74D; padding:4px 10px; border-radius:999px; font-size:0.84rem; font-weight:800;">⏳ 今日未完成</span>`;
 
         const diffInfo = r.coins > metrics.claimedToday
-          ? `（若達成可再拿 +${r.coins - metrics.claimedToday} 枚差額）`
+          ? `（可再拿 <span class="key-highlight-accent">+${r.coins - metrics.claimedToday}</span> 枚差額）`
           : `（已達或低於今日已領 ${metrics.claimedToday} 枚）`;
 
         return `
           <div class="rule-progress-card ${r.met ? 'done' : ''} ${isNext ? 'next-challenge-card' : ''}">
             <div>
-              <div style="font-weight:900; font-size:1.04rem; color:#3E2723;">
-                ${isNext ? '🌟 下一個挑戰｜' : ''}階段 #${i + 1}：🪙 規則 ${r.coins} 枚金幣 <span style="font-size:0.86rem; color:#BF360C;">${diffInfo}</span>
+              <div style="font-weight:800; font-size:1.02rem; color:#263238;">
+                ${isNext ? '🌟 下一個挑戰｜' : ''}階段 #${i + 1}：規則 ${r.coins} 枚金幣 ${diffInfo}
               </div>
-              <div style="font-size:0.88rem; color:#5D4037; margin-top:3px;">
+              <div style="font-size:0.88rem; color:#546E7A; margin-top:3px;">
                 ${escapeHtml(formatRuleDescription(r))} ｜ 目前：${escapeHtml(r.targetReviewLabel)}、當下答對率 ${metrics.liveAccuracyPct}%
               </div>
             </div>
@@ -3147,16 +3152,16 @@
     const earnedGridEl = document.getElementById('coin-earned-list');
     if (earnedGridEl) {
       if (!userData.coins.length) {
-        earnedGridEl.innerHTML = `<div style="color:var(--text-light); font-weight:700; padding:12px 0;">目前還沒有獲得金幣，快去「開始複習」完成挑戰贏得閃亮金幣吧！</div>`;
+        earnedGridEl.innerHTML = `<div style="color:var(--text-light); font-weight:700; padding:12px 0;">目前還沒有獲得金幣，去「開始複習」完成挑戰就能獲得金幣。</div>`;
       } else {
         earnedGridEl.innerHTML = userData.coins.map((c, idx) => `
           <div class="gold-coin-card">
-            <div class="gold-coin-emblem">
-              <span class="coin-icon">🪙</span>
-              <span class="coin-num">#${idx + 1}</span>
+            <div class="pure-gold-coin">
+              <span class="gold-symbol">🪙</span>
+              <span class="gold-sub">#${idx + 1}</span>
             </div>
-            <div class="gold-date-text">📅 獲得日期：${escapeHtml(c.earnedDate)}（${escapeHtml(c.earnedAt)}）</div>
-            <div class="gold-reason-text">🏅 原因：${escapeHtml(c.reason)}</div>
+            <div class="gold-date-text">獲得日期：${escapeHtml(c.earnedDate)}（${escapeHtml(c.earnedAt)}）</div>
+            <div class="gold-reason-text">原因：${escapeHtml(c.reason)}</div>
           </div>
         `).join('');
       }
@@ -3165,13 +3170,13 @@
     const redListEl = document.getElementById('coin-redemption-history');
     if (redListEl) {
       if (!userData.redemptions.length) {
-        redListEl.innerHTML = `<div style="font-size:0.9rem; color:#5D4037; margin-top:8px;">尚無兌換紀錄。</div>`;
+        redListEl.innerHTML = `<div style="font-size:0.9rem; color:#607D8B; margin-top:8px;">尚無兌換紀錄。</div>`;
       } else {
         redListEl.innerHTML = userData.redemptions.map(rec => `
           <div class="redeem-log-item">
             <div>
-              <div style="font-weight:900; color:#BF360C;">🎁 兌換物品：${escapeHtml(rec.itemName)}（扣除 ${rec.qty} 枚金幣）</div>
-              <div style="font-size:0.84rem; color:#5D4037; margin-top:2px;">🕒 兌換時間：${escapeHtml(rec.redeemedAt)}</div>
+              <div style="font-weight:800; color:#263238;">🎁 兌換物品：${escapeHtml(rec.itemName)}（扣除 <span class="key-highlight-accent">${rec.qty}</span> 枚金幣）</div>
+              <div style="font-size:0.84rem; color:#607D8B; margin-top:2px;">🕒 兌換時間：${escapeHtml(rec.redeemedAt)}</div>
             </div>
             <button type="button" class="btn btn-xs btn-green" onclick="restoreRedemptionRecord('${rec.id}')">↩️ 復原</button>
           </div>
