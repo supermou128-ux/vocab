@@ -1635,6 +1635,7 @@
   let isViewingWrongAnswer = false;
   let isSyncing = false;
   let isAddingCategory = false;
+  let isAwardingCoins = false;
   let lastShownCardId = null;
   let chartInstance = null;
   let preferredVoice = null;
@@ -2911,35 +2912,41 @@
   }
 
   async function evaluateAndAwardCoinsAfterAnswer(shouldPopModal = true) {
-    syncDailyRollover();
-    const state = getIndependentChallengeState();
-    const newlyTriggered = state.uncompletedRules.filter(r => r.conditionMet && !state.claimedRuleIds.has(r.id));
+    if (isAwardingCoins) return null;
+    isAwardingCoins = true;
+    try {
+      syncDailyRollover();
+      const state = getIndependentChallengeState();
+      const newlyTriggered = state.completedRules.filter(r => r.conditionMet && !state.claimedRuleIds.has(r.id));
 
-    if (newlyTriggered.length === 0) {
-      return null;
-    }
-
-    let totalAwarded = 0;
-    for (let i = 0; i < newlyTriggered.length; i++) {
-      const rule = newlyTriggered[i];
-      if (!userData.dailyLog.completedRuleIdsToday.includes(rule.id)) {
-        userData.dailyLog.completedRuleIdsToday.push(rule.id);
+      if (newlyTriggered.length === 0) {
+        return null;
       }
-      totalAwarded += rule.coins;
-      const reasonText = `獨立挑戰完成：${formatRuleDescription(rule)}`;
-      appendCoinsToInventory(rule.coins, reasonText, rule.coins);
+
+      let totalAwarded = 0;
+      for (let i = 0; i < newlyTriggered.length; i++) {
+        const rule = newlyTriggered[i];
+        if (!userData.dailyLog.completedRuleIdsToday.includes(rule.id)) {
+          userData.dailyLog.completedRuleIdsToday.push(rule.id);
+        }
+        totalAwarded += rule.coins;
+        const reasonText = `獨立挑戰完成：${formatRuleDescription(rule)}`;
+        appendCoinsToInventory(rule.coins, reasonText, rule.coins);
+      }
+
+      userData.dailyLog.claimedRuleCoinsToday = (userData.dailyLog.claimedRuleCoinsToday || 0) + totalAwarded;
+      await saveState();
+      syncTopCountersOnly();
+
+      if (shouldPopModal) {
+        openCoinCelebrationModal(totalAwarded, newlyTriggered);
+      }
+
+      checkAndAlertCoinThreshold('earned');
+      return { totalAwarded, newlyTriggered };
+    } finally {
+      isAwardingCoins = false;
     }
-
-    userData.dailyLog.claimedRuleCoinsToday = (userData.dailyLog.claimedRuleCoinsToday || 0) + totalAwarded;
-    await saveState();
-    updateTopCounters();
-
-    if (shouldPopModal) {
-      openCoinCelebrationModal(totalAwarded, newlyTriggered);
-    }
-
-    checkAndAlertCoinThreshold('earned');
-    return { totalAwarded, newlyTriggered };
   }
 
   function toggleCoinRuleEditor(forceState = null) {
@@ -3318,7 +3325,7 @@
     }
   }
 
-  function updateTopCounters() {
+  function syncTopCountersOnly() {
     const { doneCount, todoCount, remainingCount } = getTodayCounts();
     const accText = getTodayAccuracyText(remainingCount, doneCount, todoCount);
 
@@ -3333,7 +3340,10 @@
     document.getElementById('stat-rem-today').textContent = remainingCount;
     document.getElementById('stat-total-cards').textContent = userData.cards.length;
     document.getElementById('stat-acc-today').textContent = accText;
+  }
 
+  function updateTopCounters() {
+    syncTopCountersOnly();
     renderCoinsTab();
   }
 
@@ -3353,7 +3363,7 @@
     return true;
   }
 
-  function switchTab(tabName) {
+  async function switchTab(tabName) {
     const names = ['review', 'coins', 'add-word', 'categories', 'stats', 'sync'];
     document.querySelectorAll('.nav-tab').forEach((el, idx) => {
       el.classList.toggle('active', names[idx] === tabName);
@@ -3362,7 +3372,10 @@
     document.getElementById(`tab-${tabName}`).classList.add('active');
 
     if (tabName === 'review') renderReviewCard(false);
-    if (tabName === 'coins') renderCoinsTab();
+    if (tabName === 'coins') {
+      await evaluateAndAwardCoinsAfterAnswer(true);
+      updateTopCounters();
+    }
     if (tabName === 'categories') renderWordList();
     if (tabName === 'stats') renderStatsChart();
   }
@@ -4493,9 +4506,11 @@
     isViewingWrongAnswer = false;
     isSubmitting = false;
     await saveState();
-    await evaluateAndAwardCoinsAfterAnswer(true);
+    const awardedInfo = await evaluateAndAwardCoinsAfterAnswer(true);
     updateTopCounters();
-    renderReviewCard(false);
+    if (!awardedInfo) {
+      renderReviewCard(false);
+    }
   }
 
   function finishWrongAnswerAndGoNext() {
@@ -4671,13 +4686,15 @@
         }
 
         await saveState();
-        const awardedInfo = await evaluateAndAwardCoinsAfterAnswer(true);
-        updateTopCounters();
+        syncTopCountersOnly();
 
         await Promise.all([
           showFullScreenAnimation(true, 1450),
           queueHappySound()
         ]);
+
+        const awardedInfo = await evaluateAndAwardCoinsAfterAnswer(true);
+        updateTopCounters();
         activeQuestionSnapshot = null;
         isSubmitting = false;
         if (!awardedInfo) {
@@ -4699,13 +4716,15 @@
         }
 
         await saveState();
-        await evaluateAndAwardCoinsAfterAnswer(true);
-        updateTopCounters();
+        syncTopCountersOnly();
 
         await Promise.all([
           showFullScreenAnimation(false, 1500),
           queueSadSound()
         ]);
+
+        await evaluateAndAwardCoinsAfterAnswer(true);
+        updateTopCounters();
 
         renderWrongAnswerCenterView(snap, rawEnVal, rawZhVal);
         await queueSpeakEnglish(snap.en, { isPreview: false, isAutoPlay: false }, snap.seq);
@@ -4856,6 +4875,7 @@
 
     rebuildDuplicateIndex();
     syncDailyRollover();
+    await evaluateAndAwardCoinsAfterAnswer(true);
     refreshAllUI();
     checkAndAlertCoinThreshold('refresh');
   });
