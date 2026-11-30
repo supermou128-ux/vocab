@@ -78,8 +78,9 @@
     }
 
     .btn:disabled {
-      opacity: 0.55;
+      opacity: 0.5;
       cursor: not-allowed;
+      transform: none;
     }
 
     .btn-primary { background: var(--primary); }
@@ -955,6 +956,14 @@
       margin-bottom: 16px;
     }
 
+    .manual-grant-box {
+      background: #FFFDF5;
+      border: 2px solid #FFD54F;
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      margin-bottom: 18px;
+    }
+
     .coins-toolbar-bar {
       display: flex;
       align-items: center;
@@ -970,56 +979,53 @@
 
     .gold-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
       margin-top: 12px;
     }
 
     .gold-coin-card {
       position: relative;
       background: #FFFFFF;
-      border: 2px solid #E0E0E0;
+      border: 3px solid #E0E0E0;
       border-radius: var(--radius-md);
-      padding: 18px 14px 16px;
+      padding: 20px 16px 18px;
       text-align: center;
-      transition: transform 0.15s, border-color 0.15s;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.15s, border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
+    }
+
+    .gold-coin-card:hover {
+      transform: translateY(-2px);
+      border-color: #FFD54F;
     }
 
     .gold-coin-card.selected-coin {
       border-color: #EF5350;
-      background: #FFF8F8;
-      box-shadow: 0 4px 12px rgba(239, 83, 80, 0.15);
-    }
-
-    .coin-select-checkbox {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      width: 20px;
-      height: 20px;
-      cursor: pointer;
-      accent-color: #EF5350;
+      background: #FFF5F5;
+      box-shadow: 0 6px 16px rgba(239, 83, 80, 0.22);
     }
 
     .gold-emoji-icon {
-      font-size: 3.2rem;
+      font-size: 4.4rem;
       line-height: 1.15;
       display: block;
-      margin-top: 4px;
+      margin-top: 2px;
     }
 
     .gold-date-text {
-      font-size: 0.9rem;
+      font-size: 0.95rem;
       font-weight: 800;
       color: #263238;
-      margin-top: 10px;
+      margin-top: 12px;
     }
 
     .gold-reason-text {
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       color: #546E7A;
       margin-top: 6px;
-      line-height: 1.4;
+      line-height: 1.45;
       word-break: break-word;
     }
 
@@ -1200,16 +1206,29 @@
       <h3 style="margin:22px 0 8px; color:#2E7D32;">✅ 已完成挑戰（今日已領取，等下次 06:00 重置後可再領）</h3>
       <div id="coin-completed-rules-list"></div>
 
-      <h3 style="margin:22px 0 8px; color:#263238;">🪙 已獲得的銀幣（共 <span id="coin-history-count" class="key-highlight-accent">0</span> 枚）</h3>
-      <div id="coin-coins-toolbar" class="coins-toolbar-bar" style="display:none;">
-        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-          <label style="display:inline-flex; align-items:center; gap:6px; font-weight:800; color:#37474F; cursor:pointer; margin:0;">
-            <input type="checkbox" id="select-all-coins-checkbox" onchange="toggleSelectAllCoins(this.checked)" style="width:18px; height:18px; cursor:pointer;" />
-            <span>全選銀幣</span>
-          </label>
-          <span id="selected-coins-count-label" style="font-size:0.9rem; font-weight:800; color:#D84315;">已選取：0 枚</span>
+      <!-- ➕ 手動給予硬幣區塊 -->
+      <div class="manual-grant-box" style="margin-top:22px;">
+        <h3 style="margin:0 0 12px; color:#E65100;">➕ 手動給予硬幣（需輸入密碼 0000）</h3>
+        <div class="grid-2">
+          <div class="form-group" style="margin-bottom:8px;">
+            <label style="min-height:auto;">給予硬幣數量（張）</label>
+            <input type="number" id="manual-grant-qty" min="1" max="999" value="1" />
+          </div>
+          <div class="form-group" style="margin-bottom:8px;">
+            <label style="min-height:auto;">給予原因（預設：手動給予）</label>
+            <input type="text" id="manual-grant-reason" value="手動給予" onkeypress="if(event.key==='Enter') grantManualCoins()" />
+          </div>
         </div>
-        <button type="button" class="btn btn-xs btn-danger" onclick="forceDeleteSelectedCoins()">🗑️ 強制刪除選取銀幣</button>
+        <button type="button" class="btn btn-sm btn-gold" onclick="grantManualCoins()">🪙 給予硬幣</button>
+      </div>
+
+      <h3 style="margin:22px 0 8px; color:#263238;">🪙 已獲得的銀幣（共 <span id="coin-history-count" class="key-highlight-accent">0</span> 枚｜點選卡片可多選）</h3>
+      <div id="coin-coins-toolbar" class="coins-toolbar-bar">
+        <div id="selected-coins-count-label" style="font-size:0.92rem; font-weight:800; color:#D84315;">已選取：0 枚</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-xs btn-danger" onclick="forceDeleteSelectedCoins()">🗑️ 刪除選取硬幣</button>
+          <button id="btn-undo-deleted-coins" type="button" class="btn btn-xs btn-secondary" onclick="undoLastDeletedCoins()" disabled>↩️ 復原（不可復原）</button>
+        </div>
       </div>
       <div id="coin-earned-list" class="gold-grid"></div>
 
@@ -1652,6 +1671,8 @@
   let editDistractorsDraft = [];
   let editingRuleId = null;
   let selectedCoinIds = new Set();
+  // 僅保存「最近一次刪除」的硬幣快照；一旦發生手動給予或兌換硬幣，即清空失效
+  let lastDeletedCoinsSnapshot = null;
 
   function isAnyDoubleQuote(ch) {
     return ch === '"' || ch === '“' || ch === '”' || ch === '„' || ch === '‟';
@@ -2491,6 +2512,7 @@
     const normalized = normalizeFullDataShape(incomingData);
     userData = normalized;
     selectedCoinIds.clear();
+    lastDeletedCoinsSnapshot = null;
     activeQuestionSnapshot = null;
     previousQuestionEntry = null;
     isViewingWrongAnswer = false;
@@ -3070,6 +3092,33 @@
     `).join('');
   }
 
+  async function grantManualCoins() {
+    const qtyInput = document.getElementById('manual-grant-qty');
+    const reasonInput = document.getElementById('manual-grant-reason');
+    const qty = Math.round(Number(qtyInput ? qtyInput.value : 0));
+    const reason = (reasonInput && reasonInput.value.trim()) ? reasonInput.value.trim() : '手動給予';
+
+    if (!qty || qty <= 0 || qty > 999) {
+      alert('請輸入 1 到 999 之間的給予硬幣數量喔！');
+      qtyInput?.focus();
+      return;
+    }
+
+    if (!verifyPasscode('🪙 手動給予硬幣密碼確認')) return;
+
+    // 只要手動給予硬幣，先前的單次刪除復原快照即失效
+    lastDeletedCoinsSnapshot = null;
+
+    appendCoinsToInventory(qty, reason, qty);
+    if (qtyInput) qtyInput.value = '1';
+    if (reasonInput) reasonInput.value = '手動給予';
+
+    await saveState();
+    updateTopCounters();
+    checkAndAlertCoinThreshold('earned');
+    alert(`🪙 已手動給予 ${qty} 枚硬幣卡片（原因：${reason}）！`);
+  }
+
   function syncCoinSelectionState() {
     const validIds = new Set(userData.coins.map(c => c.id));
     selectedCoinIds.forEach(id => {
@@ -3077,34 +3126,27 @@
     });
   }
 
-  function updateCoinSelectionToolbar() {
+  function updateCoinToolbarState() {
     syncCoinSelectionState();
-    const toolbar = document.getElementById('coin-coins-toolbar');
     const countLabel = document.getElementById('selected-coins-count-label');
-    const selectAllCb = document.getElementById('select-all-coins-checkbox');
-    if (!toolbar || !countLabel || !selectAllCb) return;
-
-    if (!userData.coins.length) {
-      toolbar.style.display = 'none';
-      return;
+    const undoBtn = document.getElementById('btn-undo-deleted-coins');
+    if (countLabel) {
+      countLabel.textContent = `已選取：${selectedCoinIds.size} 枚`;
     }
-
-    toolbar.style.display = 'flex';
-    const selCount = selectedCoinIds.size;
-    countLabel.textContent = `已選取：${selCount} 枚`;
-    selectAllCb.checked = userData.coins.length > 0 && selCount === userData.coins.length;
+    if (undoBtn) {
+      const canUndo = Array.isArray(lastDeletedCoinsSnapshot) && lastDeletedCoinsSnapshot.length > 0;
+      undoBtn.disabled = !canUndo;
+      undoBtn.textContent = canUndo
+        ? `↩️ 復原（恢復 ${lastDeletedCoinsSnapshot.length} 枚）`
+        : '↩️ 復原（不可復原）';
+    }
   }
 
-  function toggleCoinSelection(coinId, checked) {
-    if (checked) selectedCoinIds.add(coinId);
-    else selectedCoinIds.delete(coinId);
-    renderCoinsTab();
-  }
-
-  function toggleSelectAllCoins(checked) {
-    selectedCoinIds.clear();
-    if (checked) {
-      userData.coins.forEach(c => selectedCoinIds.add(c.id));
+  function toggleCoinSelectionByCard(coinId) {
+    if (selectedCoinIds.has(coinId)) {
+      selectedCoinIds.delete(coinId);
+    } else {
+      selectedCoinIds.add(coinId);
     }
     renderCoinsTab();
   }
@@ -3113,19 +3155,50 @@
     syncCoinSelectionState();
     const count = selectedCoinIds.size;
     if (count === 0) {
-      alert('請先勾選至少 1 枚要強制刪除的銀幣喔！');
+      alert('請先點選至少 1 枚要刪除的硬幣卡片喔！');
       return;
     }
-    if (!confirm(`確定要強制刪除已選取的 ${count} 枚銀幣嗎？此操作將直接移除這些銀幣。`)) {
+    if (!confirm(`確定要刪除已選取的 ${count} 枚硬幣嗎？`)) {
       return;
     }
-    if (!verifyPasscode('🗑️ 強制刪除選取銀幣密碼確認')) return;
+    if (!verifyPasscode('🗑️ 刪除硬幣密碼確認')) return;
+
+    // 保留原始順序與完整欄位，供「當次復原」使用
+    const removedList = userData.coins
+      .filter(c => selectedCoinIds.has(c.id))
+      .map(c => ({ ...c }));
 
     userData.coins = userData.coins.filter(c => !selectedCoinIds.has(c.id));
     selectedCoinIds.clear();
+    lastDeletedCoinsSnapshot = removedList;
+
     await saveState();
     updateTopCounters();
-    alert(`🗑️ 已強制刪除 ${count} 枚選取的銀幣（目前剩餘 ${userData.coins.length} 枚）。`);
+    alert(`🗑️ 已刪除 ${removedList.length} 枚硬幣；若為誤刪，請立即按「復原」還原。`);
+  }
+
+  async function undoLastDeletedCoins() {
+    if (!Array.isArray(lastDeletedCoinsSnapshot) || lastDeletedCoinsSnapshot.length === 0) {
+      alert('目前沒有可復原的刪除硬幣紀錄。');
+      return;
+    }
+    if (!verifyPasscode('↩️ 復原硬幣密碼確認')) return;
+
+    const toRestore = lastDeletedCoinsSnapshot.map(c => ({ ...c }));
+    const existingIdSet = new Set(userData.coins.map(c => c.id));
+    const merged = [...userData.coins];
+    for (let i = 0; i < toRestore.length; i++) {
+      if (!existingIdSet.has(toRestore[i].id)) {
+        merged.push(toRestore[i]);
+      }
+    }
+    userData.coins = merged;
+    // 只可恢復當次刪除一次，復原後即清空快照
+    lastDeletedCoinsSnapshot = null;
+
+    await saveState();
+    updateTopCounters();
+    alert(`↩️ 已完整復原 ${toRestore.length} 枚硬幣！`);
   }
 
   function scrollToRedeemSection() {
@@ -3155,6 +3228,9 @@
     }
 
     if (!verifyPasscode('🎁 兌換硬幣密碼確認')) return;
+
+    // 只要兌換硬幣，先前的單次刪除復原快照即失效
+    lastDeletedCoinsSnapshot = null;
 
     const removedCoins = userData.coins.splice(0, qty);
     removedCoins.forEach(c => selectedCoinIds.delete(c.id));
@@ -3285,19 +3361,18 @@
       }
     }
 
-    updateCoinSelectionToolbar();
+    updateCoinToolbarState();
 
     const earnedGridEl = document.getElementById('coin-earned-list');
     if (earnedGridEl) {
       if (!userData.coins.length) {
-        earnedGridEl.innerHTML = `<div style="color:var(--text-light); font-weight:700; padding:12px 0;">目前還沒有獲得銀幣，去「開始複習」完成挑戰就能獲得銀幣。</div>`;
+        earnedGridEl.innerHTML = `<div style="color:var(--text-light); font-weight:700; padding:12px 0;">目前還沒有獲得銀幣，去「開始複習」完成挑戰或按上方「給予硬幣」就能獲得銀幣。</div>`;
       } else {
-        earnedGridEl.innerHTML = userData.coins.map((c, idx) => {
-          const isChecked = selectedCoinIds.has(c.id);
+        earnedGridEl.innerHTML = userData.coins.map(c => {
+          const isSelected = selectedCoinIds.has(c.id);
           const cleanReason = sanitizeCoinReason(c.reason);
           return `
-            <div class="gold-coin-card ${isChecked ? 'selected-coin' : ''}">
-              <input type="checkbox" class="coin-select-checkbox" ${isChecked ? 'checked' : ''} aria-label="選取第 ${idx + 1} 枚銀幣" onchange="toggleCoinSelection('${c.id}', this.checked)" />
+            <div class="gold-coin-card ${isSelected ? 'selected-coin' : ''}" onclick="toggleCoinSelectionByCard('${c.id}')">
               <span class="gold-emoji-icon">🪙</span>
               <div class="gold-date-text">日期：${escapeHtml(c.earnedDate)}</div>
               <div class="gold-reason-text">原因：${escapeHtml(cleanReason)}</div>
@@ -4843,9 +4918,10 @@
     editCoinRule,
     saveCoinRuleForm,
     deleteCoinRule,
-    toggleCoinSelection,
-    toggleSelectAllCoins,
+    grantManualCoins,
+    toggleCoinSelectionByCard,
     forceDeleteSelectedCoins,
+    undoLastDeletedCoins,
     scrollToRedeemSection,
     executeCoinRedemption,
     restoreRedemptionRecord,
